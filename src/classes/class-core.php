@@ -98,13 +98,14 @@ if ( ! class_exists( 'WPFactory\RSCFP\Core' ) ) {
 		 *
 		 * Runs after WordPress's own old slug redirect (priority 10), so posts and products keep using it; pages and
 		 * anything else are found through the path stored in `_trscfp_original_post_name` when the link was cleaned.
-		 * The request is compared in every form it can arrive in (as sent, lower case escapes, decoded, encoded).
+		 * A child page's old link starts with its parent's old link: when the whole path is not stored, the longest
+		 * stored start is swapped for that parent's current path and the rest is looked up again.
 		 *
 		 * @version 2.0.0
 		 * @since   2.0.0
 		 */
 		public function redirect_old_link() {
-			global $wp, $wpdb;
+			global $wp;
 			if ( ! is_404() || empty( $wp->request ) ) {
 				return;
 			}
@@ -112,32 +113,80 @@ if ( ! class_exists( 'WPFactory\RSCFP\Core' ) ) {
 			if ( '' === $request ) {
 				return;
 			}
+			$post = $this->find_cleaned_item( $request );
+			if ( ! $post ) {
+				$parts = explode( '/', $request );
+				for ( $i = count( $parts ) - 1; $i > 0 && ! $post; $i-- ) {
+					$parent = $this->find_cleaned_item( implode( '/', array_slice( $parts, 0, $i ) ) );
+					if ( ! $parent ) {
+						continue;
+					}
+					$moved = trim( $this->relative_path( get_permalink( $parent ) ), '/' ) . '/' . implode( '/', array_slice( $parts, $i ) );
+					$post  = $this->find_cleaned_item( $moved );
+					if ( ! $post ) {
+						$page = get_page_by_path( rawurldecode( $moved ), OBJECT, get_post_types( array( 'hierarchical' => true ) ) );
+						$post = ( $page && 'publish' === $page->post_status ) ? $page : null;
+					}
+				}
+			}
+			if ( ! $post ) {
+				return;
+			}
+			$target = get_permalink( $post );
+			if ( ! $target || in_array( rawurldecode( trim( $this->relative_path( $target ), '/' ) ), array( rawurldecode( $request ) ), true ) ) {
+				return;
+			}
+			wp_safe_redirect( $target, 301, 'Remove Special Characters From Permalinks' );
+			exit;
+		}
+
+		/**
+		 * The published item whose link the plugin cleaned away from $path, compared in every form the path can arrive
+		 * in (as sent, lower case escapes, decoded, encoded), newest first.
+		 *
+		 * @version 2.0.0
+		 * @since   2.0.0
+		 *
+		 * @param string $path Path relative to the home URL, no slashes at the ends.
+		 *
+		 * @return \WP_Post|null
+		 */
+		private function find_cleaned_item( $path ) {
+			global $wpdb;
 			$lower_escapes = preg_replace_callback(
 				'/%[0-9a-f]{2}/i',
 				function ( $m ) {
 					return strtolower( $m[0] );
 				},
-				$request
+				$path
 			);
-			$decoded       = rawurldecode( $request );
+			$decoded       = rawurldecode( $path );
 			$encoded       = strtolower( implode( '/', array_map( 'rawurlencode', explode( '/', $decoded ) ) ) );
-			$forms         = array_values( array_unique( array( $request, $lower_escapes, $decoded, $encoded ) ) );
+			$forms         = array_values( array_unique( array( $path, $lower_escapes, $decoded, $encoded ) ) );
 			$placeholders  = implode( ',', array_fill( 0, count( $forms ), '%s' ) );
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Runs on 404s only; placeholders are built above.
 			$ids = $wpdb->get_col( $wpdb->prepare( "SELECT post_id FROM {$wpdb->postmeta} WHERE meta_key = %s AND meta_value IN ($placeholders) ORDER BY meta_id DESC", array_merge( array( '_trscfp_original_post_name' ), $forms ) ) );
 			foreach ( $ids as $id ) {
 				$post = get_post( (int) $id );
-				if ( ! $post || 'publish' !== $post->post_status || ! is_post_type_viewable( $post->post_type ) ) {
-					continue;
+				if ( $post && 'publish' === $post->post_status && is_post_type_viewable( $post->post_type ) ) {
+					return $post;
 				}
-				$target = get_permalink( $post );
-				$path   = $target ? untrailingslashit( str_replace( trailingslashit( home_url() ), '', $target ) ) : '';
-				if ( ! $target || in_array( $path, $forms, true ) || in_array( rawurldecode( $path ), $forms, true ) ) {
-					continue;
-				}
-				wp_safe_redirect( $target, 301, 'Remove Special Characters From Permalinks' );
-				exit;
 			}
+			return null;
+		}
+
+		/**
+		 * A link relative to the home URL.
+		 *
+		 * @version 2.0.0
+		 * @since   2.0.0
+		 *
+		 * @param string $url Full link.
+		 *
+		 * @return string
+		 */
+		private function relative_path( $url ) {
+			return (string) str_replace( trailingslashit( home_url() ), '', (string) $url );
 		}
 
 		/**
