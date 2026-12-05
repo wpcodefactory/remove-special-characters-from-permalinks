@@ -90,6 +90,54 @@ if ( ! class_exists( 'WPFactory\RSCFP\Core' ) ) {
 			$this->handle_localization();
 			$this->set_wp_admin_notices();
 			add_filter( 'wp_insert_post_data', array( $this, 'insert_post_data' ), 10, 3 );
+			add_action( 'template_redirect', array( $this, 'redirect_old_link' ), 11 );
+		}
+
+		/**
+		 * Sends visitors from a link the plugin cleaned to the item's current link (301).
+		 *
+		 * Runs after WordPress's own old slug redirect (priority 10), so posts and products keep using it; pages and
+		 * anything else are found through the path stored in `_trscfp_original_post_name` when the link was cleaned.
+		 * The request is compared in every form it can arrive in (as sent, lower case escapes, decoded, encoded).
+		 *
+		 * @version 2.0.0
+		 * @since   2.0.0
+		 */
+		public function redirect_old_link() {
+			global $wp, $wpdb;
+			if ( ! is_404() || empty( $wp->request ) ) {
+				return;
+			}
+			$request = trim( (string) $wp->request, '/' );
+			if ( '' === $request ) {
+				return;
+			}
+			$lower_escapes = preg_replace_callback(
+				'/%[0-9a-f]{2}/i',
+				function ( $m ) {
+					return strtolower( $m[0] );
+				},
+				$request
+			);
+			$decoded       = rawurldecode( $request );
+			$encoded       = strtolower( implode( '/', array_map( 'rawurlencode', explode( '/', $decoded ) ) ) );
+			$forms         = array_values( array_unique( array( $request, $lower_escapes, $decoded, $encoded ) ) );
+			$placeholders  = implode( ',', array_fill( 0, count( $forms ), '%s' ) );
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Runs on 404s only; placeholders are built above.
+			$ids = $wpdb->get_col( $wpdb->prepare( "SELECT post_id FROM {$wpdb->postmeta} WHERE meta_key = %s AND meta_value IN ($placeholders) ORDER BY meta_id DESC", array_merge( array( '_trscfp_original_post_name' ), $forms ) ) );
+			foreach ( $ids as $id ) {
+				$post = get_post( (int) $id );
+				if ( ! $post || 'publish' !== $post->post_status || ! is_post_type_viewable( $post->post_type ) ) {
+					continue;
+				}
+				$target = get_permalink( $post );
+				$path   = $target ? untrailingslashit( str_replace( trailingslashit( home_url() ), '', $target ) ) : '';
+				if ( ! $target || in_array( $path, $forms, true ) || in_array( rawurldecode( $path ), $forms, true ) ) {
+					continue;
+				}
+				wp_safe_redirect( $target, 301, 'Remove Special Characters From Permalinks' );
+				exit;
+			}
 		}
 
 		/**
@@ -120,6 +168,11 @@ if ( ! class_exists( 'WPFactory\RSCFP\Core' ) ) {
 			$new_post_name     = remove_accents( $url_decoded );
 			$new_post_name     = preg_replace( "/[^a-zA-Z0-9\-\_.]/", "", $new_post_name );
 			$new_post_name     = sanitize_title_with_dashes( $new_post_name );
+			if ( '' !== $new_post_name ) {
+				// WordPress made the link unique before this filter; the cleaned link must be unique too, or two items
+				// share one link and the next save moves the other one to "-2".
+				$new_post_name = wp_unique_post_slug( $new_post_name, $post_id, $data['post_status'], $data['post_type'], $data['post_parent'] );
+			}
 			$data['post_name'] = $new_post_name;
 			return $data;
 		}

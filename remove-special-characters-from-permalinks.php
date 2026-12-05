@@ -33,10 +33,11 @@ if ( ! function_exists( 'trscfp_is_plugin_active' ) ) {
 	}
 }
 
-// Check for active plugins
+// Works on every site, with or without WooCommerce. The free plugin stands down while Pro runs: Pro bundles this same
+// file in its vendor folder and loads it itself, so only the copy in its own plugin folder checks for Pro.
 if (
-	! trscfp_is_plugin_active( 'woocommerce/woocommerce.php' ) ||
-	( 'remove-special-characters-from-permalinks' === basename( __FILE__ ) && trscfp_is_plugin_active( 'remove-special-characters-from-permalinks-pro/remove-special-characters-from-permalinks-pro.php' ) )
+	'remove-special-characters-from-permalinks/remove-special-characters-from-permalinks.php' === plugin_basename( __FILE__ ) &&
+	trscfp_is_plugin_active( 'remove-special-characters-from-permalinks-pro/remove-special-characters-from-permalinks-pro.php' )
 ) {
 	return;
 }
