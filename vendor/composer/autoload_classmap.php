@@ -10,4 +10,5 @@ return array(
     'WPFactory\\Promoting_Notice\\Core' => $vendorDir . '/wpfactory/wpfactory-promoting-notice/src/php/class-core.php',
     'WPFactory\\RSCFP\\Core' => $baseDir . '/src/classes/class-core.php',
     'WPFactory\\RSCFP\\Notices' => $baseDir . '/src/classes/class-notices.php',
+    'WPFactory\\RSCFP\\Transliteration' => $baseDir . '/src/classes/class-transliteration.php',
 );
