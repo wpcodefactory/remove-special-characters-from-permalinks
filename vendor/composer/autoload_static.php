@@ -14,6 +14,7 @@ class ComposerStaticInite0b1f26a8255bd941b33deb0719a274b
         'Composer\\InstalledVersions' => __DIR__ . '/..' . '/composer/InstalledVersions.php',
         'WPFactory\\Promoting_Notice\\Core' => __DIR__ . '/..' . '/wpfactory/wpfactory-promoting-notice/src/php/class-core.php',
         'WPFactory\\RSCFP\\Core' => __DIR__ . '/../..' . '/src/classes/class-core.php',
+        'WPFactory\\RSCFP\\Links' => __DIR__ . '/../..' . '/src/classes/class-links.php',
         'WPFactory\\RSCFP\\Notices' => __DIR__ . '/../..' . '/src/classes/class-notices.php',
         'WPFactory\\RSCFP\\Transliteration' => __DIR__ . '/../..' . '/src/classes/class-transliteration.php',
     );

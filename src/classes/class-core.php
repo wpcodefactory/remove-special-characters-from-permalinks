@@ -93,7 +93,7 @@ if ( ! class_exists( 'WPFactory\RSCFP\Core' ) ) {
 			add_action( 'transition_post_status', array( $this, 'clean_on_scheduled_publish' ), 10, 3 );
 			add_filter( 'wp_insert_term_data', array( $this, 'insert_term_data' ), 10, 3 );
 			add_filter( 'get_sample_permalink', array( $this, 'sample_permalink' ), 10, 5 );
-			add_action( 'template_redirect', array( $this, 'redirect_old_link' ), 11 );
+			Links::instance()->init();
 			add_action( 'admin_notices', array( $this, 'transliteration_notice' ) );
 			add_action( 'admin_post_trscfp_transliteration', array( $this, 'save_transliteration_choice' ) );
 		}
@@ -109,6 +109,7 @@ if ( ! class_exists( 'WPFactory\RSCFP\Core' ) ) {
 		 */
 		public static function activate() {
 			global $wpdb;
+			Links::instance()->maybe_install();
 			if ( false !== get_option( 'trscfp_settings' ) ) {
 				return;
 			}
@@ -200,102 +201,6 @@ if ( ! class_exists( 'WPFactory\RSCFP\Core' ) ) {
 		}
 
 		/**
-		 * Sends visitors from a link the plugin cleaned to the item's current link (301).
-		 *
-		 * Runs after WordPress's own old slug redirect (priority 10), so posts and products keep using it; pages and
-		 * anything else are found through the path stored in `_trscfp_original_post_name` when the link was cleaned.
-		 * A child page's old link starts with its parent's old link: when the whole path is not stored, the longest
-		 * stored start is swapped for that parent's current path and the rest is looked up again.
-		 *
-		 * @version 2.0.0
-		 * @since   2.0.0
-		 */
-		public function redirect_old_link() {
-			global $wp;
-			if ( ! is_404() || empty( $wp->request ) ) {
-				return;
-			}
-			$request = trim( (string) $wp->request, '/' );
-			if ( '' === $request ) {
-				return;
-			}
-			$post = $this->find_cleaned_item( $request );
-			if ( ! $post ) {
-				$parts = explode( '/', $request );
-				for ( $i = count( $parts ) - 1; $i > 0 && ! $post; $i-- ) {
-					$parent = $this->find_cleaned_item( implode( '/', array_slice( $parts, 0, $i ) ) );
-					if ( ! $parent ) {
-						continue;
-					}
-					$moved = trim( $this->relative_path( get_permalink( $parent ) ), '/' ) . '/' . implode( '/', array_slice( $parts, $i ) );
-					$post  = $this->find_cleaned_item( $moved );
-					if ( ! $post ) {
-						$page = get_page_by_path( rawurldecode( $moved ), OBJECT, get_post_types( array( 'hierarchical' => true ) ) );
-						$post = ( $page && 'publish' === $page->post_status ) ? $page : null;
-					}
-				}
-			}
-			if ( ! $post ) {
-				return;
-			}
-			$target = get_permalink( $post );
-			if ( ! $target || in_array( rawurldecode( trim( $this->relative_path( $target ), '/' ) ), array( rawurldecode( $request ) ), true ) ) {
-				return;
-			}
-			wp_safe_redirect( $target, 301, 'Remove Special Characters From Permalinks' );
-			exit;
-		}
-
-		/**
-		 * The published item whose link the plugin cleaned away from $path, compared in every form the path can arrive
-		 * in (as sent, lower case escapes, decoded, encoded), newest first.
-		 *
-		 * @version 2.0.0
-		 * @since   2.0.0
-		 *
-		 * @param string $path Path relative to the home URL, no slashes at the ends.
-		 *
-		 * @return \WP_Post|null
-		 */
-		private function find_cleaned_item( $path ) {
-			global $wpdb;
-			$lower_escapes = preg_replace_callback(
-				'/%[0-9a-f]{2}/i',
-				function ( $m ) {
-					return strtolower( $m[0] );
-				},
-				$path
-			);
-			$decoded       = rawurldecode( $path );
-			$encoded       = strtolower( implode( '/', array_map( 'rawurlencode', explode( '/', $decoded ) ) ) );
-			$forms         = array_values( array_unique( array( $path, $lower_escapes, $decoded, $encoded ) ) );
-			$placeholders  = implode( ',', array_fill( 0, count( $forms ), '%s' ) );
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Runs on 404s only; placeholders are built above.
-			$ids = $wpdb->get_col( $wpdb->prepare( "SELECT post_id FROM {$wpdb->postmeta} WHERE meta_key = %s AND meta_value IN ($placeholders) ORDER BY meta_id DESC", array_merge( array( '_trscfp_original_post_name' ), $forms ) ) );
-			foreach ( $ids as $id ) {
-				$post = get_post( (int) $id );
-				if ( $post && 'publish' === $post->post_status && is_post_type_viewable( $post->post_type ) ) {
-					return $post;
-				}
-			}
-			return null;
-		}
-
-		/**
-		 * A link relative to the home URL.
-		 *
-		 * @version 2.0.0
-		 * @since   2.0.0
-		 *
-		 * @param string $url Full link.
-		 *
-		 * @return string
-		 */
-		private function relative_path( $url ) {
-			return (string) str_replace( trailingslashit( home_url() ), '', (string) $url );
-		}
-
-		/**
 		 * Cleans the link when an item is saved: new items too (importers, REST, WooCommerce), drafts and scheduled posts
 		 * only once they are published. The old link is recorded only for items that were published, so their visitors
 		 * can be sent on.
@@ -326,6 +231,7 @@ if ( ! class_exists( 'WPFactory\RSCFP\Core' ) ) {
 				$post_permalink_full = get_permalink( $post_id );
 				$post_permalink      = untrailingslashit( str_replace( $site_url, '', $post_permalink_full ) );
 				update_post_meta( $post_id, '_trscfp_original_post_name', $post_permalink );
+				Links::instance()->remember( $post_id, $post_permalink );
 			}
 			$new_post_name = $this->clean_slug( $data['post_name'] );
 			if ( '' !== $new_post_name ) {
@@ -426,6 +332,39 @@ if ( ! class_exists( 'WPFactory\RSCFP\Core' ) ) {
 				)
 			);
 			return $data;
+		}
+
+		/**
+		 * Gives an existing term its clean link and records the old one, so it keeps working (for the fix of existing
+		 * links; new terms are cleaned when they are created, WooCommerce attribute terms go through Pro).
+		 *
+		 * @version 2.0.0
+		 * @since   2.0.0
+		 *
+		 * @param int    $term_id  Term ID.
+		 * @param string $taxonomy Taxonomy.
+		 * @param string $source   How: fix, ai.
+		 *
+		 * @return string|false|\WP_Error New slug, false when nothing changes.
+		 */
+		public function clean_term( $term_id, $taxonomy, $source = 'fix' ) {
+			$term = get_term( (int) $term_id, $taxonomy );
+			if ( ! $term instanceof \WP_Term || 0 === strpos( $taxonomy, 'pa_' ) || ! $this->has_special_characters( $term->slug ) ) {
+				return false;
+			}
+			$slug = $this->clean_slug( $term->slug );
+			if ( '' === $slug || $slug === $term->slug ) {
+				return false;
+			}
+			$slug = wp_unique_term_slug(
+				$slug,
+				(object) array(
+					'taxonomy' => $taxonomy,
+					'parent'   => (int) $term->parent,
+					'term_id'  => (int) $term->term_id,
+				)
+			);
+			return Links::instance()->change_term_slug( $term->term_id, $taxonomy, $slug, $source );
 		}
 
 		/**
