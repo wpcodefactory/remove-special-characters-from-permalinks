@@ -255,6 +255,12 @@ body.rsc-screen #wpfooter{position:static}
 .rsc-app.qe-sugs .sug-row{display:flex;flex-wrap:wrap;gap:6px}
 .rsc-app.qe-sugs .sug{width:auto;border-radius:var(--r-pill);padding:4px 12px;flex-direction:row}
 .rsc-app.qe-sugs .sug.on{padding:3px 11px}
+.rsc-app.qe-sugs .sug .why{font-size:12px}
+.rsc-app.rsc-embed .banner{min-height:0;font-size:13px;padding:8px 12px}
+.rsc-app.rsc-embed .hint{margin:0}
+.rsc-app.rsc-under{margin:6px 0 10px}
+.rsc-app.rsc-under.rsc-qe{margin-left:6em}
+.rsc-app.rsc-classic-ai{margin-top:8px}
 
 
 /* Fitting into WordPress */

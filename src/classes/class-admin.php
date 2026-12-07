@@ -110,7 +110,7 @@ if ( ! class_exists( 'WPFactory\RSCFP\Admin' ) ) {
 		/**
 		 * @return string Plugin folder URL.
 		 */
-		private static function base_url() {
+		public static function base_url() {
 			return plugin_dir_url( dirname( __DIR__, 2 ) . '/remove-special-characters-from-permalinks.php' );
 		}
 
@@ -118,7 +118,7 @@ if ( ! class_exists( 'WPFactory\RSCFP\Admin' ) ) {
 		 * @param string $file Path under the plugin folder.
 		 * @return string Version for an asset: changes whenever the file does.
 		 */
-		private static function ver( $file ) {
+		public static function ver( $file ) {
 			$path = dirname( __DIR__, 2 ) . '/' . $file;
 			return '2.0.0.' . ( file_exists( $path ) ? filemtime( $path ) : '0' );
 		}
@@ -356,6 +356,9 @@ if ( ! class_exists( 'WPFactory\RSCFP\Admin' ) ) {
 				return '<a class="' . $class . ' is-off" href="' . esc_url( Ai::screen_url() ) . '">' . ( $small ? '' : '<span class="pill-k">' . esc_html__( 'AI', 'remove-special-characters-from-permalinks' ) . '</span> ' ) . esc_html__( 'Not connected', 'remove-special-characters-from-permalinks' ) . '</a>';
 			}
 			$balance = Ai::balance( true );
+			if ( null !== $balance && $balance < 10 && current_user_can( 'manage_options' ) ) {
+				return '<a class="btn btn-secondary' . ( $small ? ' btn-xs' : ' btn-sm' ) . '" href="' . esc_url( Ai::buy_url() ) . '">' . esc_html__( 'Buy credits', 'remove-special-characters-from-permalinks' ) . '</a>';
+			}
 			/* translators: %s: number of credits */
 			$label = null === $balance ? __( 'AI credits', 'remove-special-characters-from-permalinks' ) : sprintf( _n( '%s credit', '%s credits', $balance, 'remove-special-characters-from-permalinks' ), number_format_i18n( $balance ) );
 			return '<a class="' . $class . '" href="' . esc_url( Ai::screen_url() ) . '">' . ( $small ? '' : '<span class="pill-k">' . esc_html__( 'AI', 'remove-special-characters-from-permalinks' ) . '</span> ' ) . esc_html( $label ) . '</a>';
@@ -698,9 +701,11 @@ if ( ! class_exists( 'WPFactory\RSCFP\Admin' ) ) {
 			$total  = count( $rows );
 			$groups = array_fill_keys( array_keys( Fix::groups() ), 0 );
 			$ticked = 0;
-			foreach ( $rows as $row ) {
+			foreach ( $rows as $i => $row ) {
+				$rows[ $i ]['answer'] = $ai && '' !== $row['flag'] ? Ai::answer( $row['kind'] . ':' . $row['id'], $row['title'] ) : '';
+				$row                  = $rows[ $i ];
 				++$groups[ $row['group'] ];
-				if ( $ai && $row['ai_tick'] && 'long' !== $row['flag'] ) {
+				if ( $ai && $row['ai_tick'] && 'long' !== $row['flag'] && '' === $row['answer'] ) {
 					++$ticked;
 				}
 			}
@@ -792,14 +797,18 @@ if ( ! class_exists( 'WPFactory\RSCFP\Admin' ) ) {
 				__( 'New link for %s', 'remove-special-characters-from-permalinks' ),
 				$row['title']
 			);
-			$tick = $ai && $row['ai_tick'];
-			echo '<tr data-key="' . esc_attr( $key ) . '" data-title="' . esc_attr( $row['title'] ) . '" data-type="' . esc_attr( $row['sub'] ) . '" data-from="' . esc_attr( rawurldecode( $row['from'] ) ) . '"' . ( $extra ? ' class="rsc-extra" hidden' : '' ) . '>';
+			$answer = isset( $row['answer'] ) ? $row['answer'] : '';
+			if ( '' !== $answer ) {
+				$slug = $answer;
+			}
+			$tick = $ai && $row['ai_tick'] && '' === $answer;
+			echo '<tr data-key="' . esc_attr( $key ) . '" data-title="' . esc_attr( $row['title'] ) . '" data-type="' . esc_attr( $row['sub'] ) . '" data-from="' . esc_attr( rawurldecode( $row['from'] ) ) . '"' . ( '' !== $answer ? ' data-ai="1"' : '' ) . ( $extra ? ' class="rsc-extra" hidden' : '' ) . '>';
 			/* translators: %s: item title */
 			echo '<td class="c-check"><input type="checkbox" class="rsc-pick" name="pick[]" value="' . esc_attr( $key ) . '"' . checked( '' !== $slug || $tick, true, false ) . ' aria-label="' . esc_attr( sprintf( __( 'Include %s', 'remove-special-characters-from-permalinks' ), $row['title'] ) ) . '"></td>';
 			echo '<td><div class="t-title">' . esc_html( $row['title'] ) . '</div><div class="t-meta">' . esc_html( $row['meta'] ) . '</div></td>';
 			echo '<td><span class="url old">' . esc_html( $row['current'] ) . '</span></td>';
-			echo '<td><div class="slug-edit"><span class="pre">' . esc_html( $row['prefix'] ) . '</span><input class="input input-sm rsc-slug" name="slug[' . esc_attr( $key ) . ']" value="' . esc_attr( $slug ) . '" placeholder="' . esc_attr__( 'Nothing readable left', 'remove-special-characters-from-permalinks' ) . '" aria-label="' . esc_attr( $label ) . '"><span class="ai-tag" hidden>' . esc_html__( 'AI', 'remove-special-characters-from-permalinks' ) . '</span></div>';
-			if ( $row['taken'] ) {
+			echo '<td><div class="slug-edit"><span class="pre">' . esc_html( $row['prefix'] ) . '</span><input class="input input-sm rsc-slug" name="slug[' . esc_attr( $key ) . ']" value="' . esc_attr( $slug ) . '" placeholder="' . esc_attr__( 'Nothing readable left', 'remove-special-characters-from-permalinks' ) . '" aria-label="' . esc_attr( $label ) . '"><span class="ai-tag"' . ( '' !== $answer ? '' : ' hidden' ) . '>' . esc_html__( 'AI', 'remove-special-characters-from-permalinks' ) . '</span></div>';
+			if ( $row['taken'] && '' === $answer ) {
 				/* translators: 1: number added to the link, 2: the link without it */
 				echo '<div class="note-warn">' . esc_html( sprintf( __( '%1$s: %2$s is already used by another item', 'remove-special-characters-from-permalinks' ), substr( $slug, strlen( rawurldecode( $row['clean'] ) ) ), rawurldecode( $row['clean'] ) ) ) . '</div>';
 			}
@@ -826,7 +835,7 @@ if ( ! class_exists( 'WPFactory\RSCFP\Admin' ) ) {
 						: sprintf( _n( '%s character.', '%s characters.', $length, 'remove-special-characters-from-permalinks' ), number_format_i18n( $length ) );
 					break;
 			}
-			if ( '' !== $hint ) {
+			if ( '' !== $hint && '' === $answer ) {
 				echo '<div class="hint">' . esc_html( $hint ) . '</div>';
 			}
 			echo '<div class="note-warn rsc-ai-note" hidden></div></td>';

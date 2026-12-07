@@ -22,6 +22,7 @@ if ( ! class_exists( 'WPFactory\RSCFP\Ai' ) ) {
 
 		const PRODUCT = 'remove-special-characters';
 		const BATCH   = 25;
+		const ANSWERS = 'trscfp_ai_answers';
 
 		/**
 		 * @var Ai
@@ -41,6 +42,7 @@ if ( ! class_exists( 'WPFactory\RSCFP\Ai' ) ) {
 		public function init() {
 			add_action( 'init', array( $this, 'register' ) );
 			add_action( 'wp_ajax_trscfp_ai_links', array( $this, 'ajax_links' ) );
+			add_action( 'wp_ajax_trscfp_ai_slug', array( $this, 'ajax_slug' ) );
 		}
 
 		public function register() {
@@ -145,22 +147,11 @@ if ( ! class_exists( 'WPFactory\RSCFP\Ai' ) ) {
 			if ( ! $items ) {
 				return array( 'links' => array(), 'credits' => 0, 'balance' => self::balance() );
 			}
-			$own   = 'own' === Settings::get( 'ai_language' );
 			$lines = array();
 			foreach ( $items as $n => $item ) {
 				$lines[] = ( $n + 1 ) . '. [' . sanitize_key( $item['type'] ) . '] ' . wp_strip_all_tags( (string) $item['title'] );
 			}
-			$rules = array(
-				'Write one short, readable web address part (a slug) for each title.',
-				$own
-					? 'Write each slug in the title\'s own language, spelled in Latin letters (romanized), not translated.'
-					: 'Write each slug in English: translate the meaning of the title.',
-				'Use only lowercase a-z, digits and single hyphens. No spaces, no accents, no other characters.',
-				'Keep the words that say what the item is; drop filler words, emoji and symbols. At most 6 words and 60 characters.',
-				'Keep model numbers and sizes when they identify the item.',
-				'If a title has nothing that can be written as a slug, answer an empty string for it.',
-			);
-			$rules = (array) apply_filters( 'trscfp_ai_prompt_rules', $rules, $items );
+			$rules = self::rules( 'Write one short, readable web address part (a slug) for each title.', $items );
 			$body  = array(
 				'model'       => (string) apply_filters( 'trscfp_ai_model', 'claude-haiku-5-5' ),
 				'max_tokens'  => 1200,
@@ -205,9 +196,9 @@ if ( ! class_exists( 'WPFactory\RSCFP\Ai' ) ) {
 			$slugs = (array) apply_filters( 'trscfp_ai_response', $slugs, $items, $answer );
 			$links = array();
 			foreach ( $items as $n => $item ) {
-				$slug = isset( $slugs[ $n ] ) ? sanitize_title( (string) $slugs[ $n ] ) : '';
-				if ( '' !== $slug && ! preg_match( '/[^a-z0-9\-]/', $slug ) ) {
-					$links[ $item['key'] ] = substr( $slug, 0, 80 );
+				$slug = isset( $slugs[ $n ] ) ? self::usable( $slugs[ $n ] ) : '';
+				if ( '' !== $slug ) {
+					$links[ $item['key'] ] = $slug;
 				}
 			}
 			if ( ! $links && ! empty( $answer['request_id'] ) ) {
@@ -218,6 +209,244 @@ if ( ! class_exists( 'WPFactory\RSCFP\Ai' ) ) {
 				'links'   => $links,
 				'credits' => isset( $answer['credits'] ) ? (int) $answer['credits'] : 0,
 				'balance' => isset( $answer['balance'] ) ? (int) $answer['balance'] : self::balance(),
+			);
+		}
+
+		/**
+		 * Keeps paid preview answers for 7 days, so a reload of the preview never pays twice.
+		 *
+		 * @param array $items Items sent: key, title.
+		 * @param array $links key => link.
+		 */
+		private static function remember( $items, $links ) {
+			$answers = get_option( self::ANSWERS );
+			$answers = is_array( $answers ) ? $answers : array();
+			foreach ( $items as $item ) {
+				if ( isset( $links[ $item['key'] ] ) ) {
+					unset( $answers[ $item['key'] ] );
+					$answers[ $item['key'] ] = array(
+						'slug'  => $links[ $item['key'] ],
+						'title' => md5( (string) $item['title'] ),
+						'time'  => time(),
+					);
+				}
+			}
+			$since   = time() - 7 * DAY_IN_SECONDS;
+			$answers = array_slice(
+				array_filter(
+					$answers,
+					function ( $answer ) use ( $since ) {
+						return $answer['time'] >= $since;
+					}
+				),
+				-2000,
+				null,
+				true
+			);
+			update_option( self::ANSWERS, $answers, false );
+		}
+
+		/**
+		 * @param string $key   Item key, for example "post:12".
+		 * @param string $title The item's title now.
+		 * @return string The link AI wrote for it in the last 7 days, '' when none or the title changed since.
+		 */
+		public static function answer( $key, $title ) {
+			static $answers = null;
+			if ( null === $answers ) {
+				$answers = get_option( self::ANSWERS );
+				$answers = is_array( $answers ) ? $answers : array();
+			}
+			if ( ! isset( $answers[ $key ] ) || $answers[ $key ]['time'] < time() - 7 * DAY_IN_SECONDS || md5( (string) $title ) !== $answers[ $key ]['title'] ) {
+				return '';
+			}
+			return (string) $answers[ $key ]['slug'];
+		}
+
+		/**
+		 * The rules every AI link follows; Pro adds the site's link rules through trscfp_ai_prompt_rules.
+		 *
+		 * @param string $first The task.
+		 * @param array  $items Items sent.
+		 * @return string[]
+		 */
+		private static function rules( $first, $items ) {
+			$rules = array(
+				$first,
+				'own' === Settings::get( 'ai_language' )
+					? 'Write each slug in the title\'s own language, spelled in Latin letters (romanized), not translated: Hanyu Pinyin without tone marks for Chinese, Hepburn for Japanese, Revised Romanization for Korean.'
+					: 'Write each slug in English: translate the meaning of the title.',
+				'Use only lowercase a-z, digits and single hyphens. No spaces, no accents, no other characters.',
+				'Keep the words that say what the item is; drop filler words, emoji and symbols. At most 6 words and 60 characters.',
+				'Keep brand names, model numbers and sizes when they identify the item. Never add facts or words that are not in the title.',
+				'If a title has nothing that can be written as a slug, answer an empty string for it.',
+			);
+			return (array) apply_filters( 'trscfp_ai_prompt_rules', $rules, $items );
+		}
+
+		/**
+		 * @param mixed $slug A slug from AI.
+		 * @return string The slug when it is usable: a to z, digits and single hyphens, 3 to 60 characters, not only
+		 *                digits (WordPress reads a number as a page number). Otherwise ''.
+		 */
+		public static function usable( $slug ) {
+			$slug = sanitize_title( strtolower( (string) $slug ) );
+			if ( strlen( $slug ) > 60 ) {
+				$cut  = strrpos( substr( $slug, 0, 61 ), '-' );
+				$slug = substr( $slug, 0, $cut ? $cut : 60 );
+			}
+			$slug = trim( $slug, '-' );
+			if ( strlen( $slug ) < 3 || ! preg_match( '/^[a-z0-9]+(-[a-z0-9]+)*$/', $slug ) || ctype_digit( str_replace( '-', '', $slug ) ) ) {
+				return '';
+			}
+			return $slug;
+		}
+
+		/**
+		 * Asks AI for up to 3 links for one title (1 credit). An answer with no usable link is refunded.
+		 *
+		 * @param string $title Title.
+		 * @param string $type  Item type, for example "post", "product", "category".
+		 * @return array|\WP_Error options (slugs), credits, balance.
+		 */
+		public function write_options( $title, $type ) {
+			if ( ! self::available() ) {
+				return new \WP_Error( 'wpfactory_ai_not_connected', '' );
+			}
+			$item   = array(
+				'key'   => '1',
+				'title' => wp_strip_all_tags( (string) $title ),
+				'type'  => sanitize_key( $type ),
+			);
+			$rules  = self::rules( 'Write up to 3 different short, readable web address parts (slugs) for the title, best first.', array( $item ) );
+			$body   = array(
+				'model'       => (string) apply_filters( 'trscfp_ai_model', 'claude-haiku-5-5' ),
+				'max_tokens'  => 150,
+				'system'      => implode( "\n", $rules ),
+				'tools'       => array(
+					array(
+						'name'         => 'slug_options',
+						'description'  => 'Save up to 3 slugs for the title, best first.',
+						'input_schema' => array(
+							'type'       => 'object',
+							'properties' => array(
+								'options' => array(
+									'type'     => 'array',
+									'items'    => array( 'type' => 'string' ),
+									'maxItems' => 3,
+								),
+							),
+							'required'   => array( 'options' ),
+						),
+					),
+				),
+				'tool_choice' => array(
+					'type' => 'tool',
+					'name' => 'slug_options',
+				),
+				'messages'    => array(
+					array(
+						'role'    => 'user',
+						'content' => 'Title: ' . $item['title'] . "\nType: " . $item['type'] . "\nSite language: " . get_locale(),
+					),
+				),
+			);
+			$answer = wpfactory_ai()->call( self::PRODUCT, $body, array( 'task' => 'write-slug' ) );
+			if ( is_wp_error( $answer ) ) {
+				return $answer;
+			}
+			$options = array();
+			foreach ( isset( $answer['message']['content'] ) ? (array) $answer['message']['content'] : array() as $part ) {
+				if ( isset( $part['type'], $part['input']['options'] ) && 'tool_use' === $part['type'] ) {
+					$options = (array) $part['input']['options'];
+				}
+			}
+			$options = (array) apply_filters( 'trscfp_ai_response', $options, array( $item ), $answer );
+			$usable  = array();
+			foreach ( $options as $option ) {
+				$slug = self::usable( $option );
+				if ( '' !== $slug && ! in_array( $slug, $usable, true ) ) {
+					$usable[] = $slug;
+				}
+			}
+			$usable = array_slice( $usable, 0, 3 );
+			if ( ! $usable ) {
+				if ( ! empty( $answer['request_id'] ) ) {
+					wpfactory_ai()->refund( $answer['request_id'] );
+				}
+				return new \WP_Error( 'trscfp_ai_no_link', '' );
+			}
+			return array(
+				'options' => $usable,
+				'credits' => isset( $answer['credits'] ) ? (int) $answer['credits'] : 0,
+				'balance' => isset( $answer['balance'] ) ? (int) $answer['balance'] : self::balance(),
+			);
+		}
+
+		/**
+		 * AJAX: up to 3 links for the title in an editor, Quick Edit or a category or tag screen. Each one comes back as
+		 * the link it would really get (with -2 when the link is taken).
+		 */
+		public function ajax_slug() {
+			check_ajax_referer( 'trscfp_admin', 'nonce' );
+			// phpcs:disable WordPress.Security.NonceVerification.Missing -- Checked above.
+			$kind     = isset( $_POST['kind'] ) && 'term' === $_POST['kind'] ? 'term' : 'post';
+			$id       = isset( $_POST['id'] ) ? absint( $_POST['id'] ) : 0;
+			$title    = isset( $_POST['title'] ) ? sanitize_text_field( wp_unslash( $_POST['title'] ) ) : '';
+			$taxonomy = isset( $_POST['taxonomy'] ) ? sanitize_key( wp_unslash( $_POST['taxonomy'] ) ) : '';
+			$type     = isset( $_POST['type'] ) ? sanitize_key( wp_unslash( $_POST['type'] ) ) : '';
+			$parent   = isset( $_POST['parent'] ) ? (int) $_POST['parent'] : 0;
+			// phpcs:enable
+			if ( 'term' === $kind ) {
+				$tax     = get_taxonomy( $taxonomy );
+				$allowed = $tax && ( $id ? current_user_can( 'edit_term', $id ) : current_user_can( $tax->cap->manage_terms ) );
+				$type    = $taxonomy;
+			} else {
+				$post    = $id ? get_post( $id ) : null;
+				$allowed = $post && current_user_can( 'edit_post', $id );
+				$type    = $post ? $post->post_type : $type;
+			}
+			if ( ! $allowed || ! Settings::user_can_ai() ) {
+				wp_send_json_error( array( 'text' => __( 'Sorry, you are not allowed to write links with AI.', 'remove-special-characters-from-permalinks' ), 'kind' => 'bad' ), 403 );
+			}
+			if ( '' === trim( $title ) ) {
+				wp_send_json_error( array( 'text' => __( 'Add a title first. AI writes the link from the title.', 'remove-special-characters-from-permalinks' ), 'kind' => 'info' ) );
+			}
+			$result = $this->write_options( $title, $type );
+			if ( is_wp_error( $result ) ) {
+				wp_send_json_error( self::message( $result ) );
+			}
+			$options = array();
+			foreach ( $result['options'] as $slug ) {
+				if ( 'term' === $kind ) {
+					$term  = (object) array(
+						'taxonomy' => $taxonomy,
+						'term_id'  => $id,
+						'parent'   => $parent,
+					);
+					$taken = (bool) term_exists( $slug, $taxonomy, is_taxonomy_hierarchical( $taxonomy ) ? $parent : null );
+					$final = $taken ? wp_unique_term_slug( $slug, $term ) : $slug;
+					if ( $taken && $id ) {
+						$own   = get_term( $id, $taxonomy );
+						$taken = ! ( $own && ! is_wp_error( $own ) && $own->slug === $slug );
+						$final = $taken ? $final : $slug;
+					}
+				} else {
+					$final = wp_unique_post_slug( $slug, $id, 'publish', $post->post_type, (int) $post->post_parent );
+					$taken = $final !== $slug;
+				}
+				$options[] = array(
+					'slug' => $final,
+					/* translators: 1: link AI wrote, 2: what WordPress adds, for example "-2" */
+					'why'  => $taken ? sprintf( __( '%1$s is taken, so this gets %2$s', 'remove-special-characters-from-permalinks' ), $slug, 0 === strpos( $final, $slug ) ? substr( $final, strlen( $slug ) ) : $final ) : '',
+				);
+			}
+			wp_send_json_success(
+				array(
+					'options' => $options,
+					'credits' => $result['credits'],
+					'pill'    => Editor::pill( $result['balance'] ),
+				)
 			);
 		}
 
@@ -244,6 +473,7 @@ if ( ! class_exists( 'WPFactory\RSCFP\Ai' ) ) {
 			if ( is_wp_error( $result ) ) {
 				wp_send_json_error( self::message( $result ) );
 			}
+			self::remember( $items, $result['links'] );
 			wp_send_json_success( $result );
 		}
 	}

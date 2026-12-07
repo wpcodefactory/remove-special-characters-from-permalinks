@@ -93,6 +93,7 @@ if ( ! class_exists( 'WPFactory\RSCFP\Core' ) ) {
 			Ai::instance()->init();
 			if ( is_admin() ) {
 				Admin::instance()->init();
+				Editor::instance()->init();
 			}
 			add_filter( 'wp_insert_post_data', array( $this, 'insert_post_data' ), 10, 3 );
 			add_action( 'transition_post_status', array( $this, 'clean_on_scheduled_publish' ), 10, 3 );

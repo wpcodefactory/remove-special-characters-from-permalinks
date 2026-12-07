@@ -12,6 +12,7 @@ return array(
     'WPFactory\\RSCFP\\Ai' => $baseDir . '/src/classes/class-ai.php',
     'WPFactory\\RSCFP\\CLI' => $baseDir . '/src/classes/class-cli.php',
     'WPFactory\\RSCFP\\Core' => $baseDir . '/src/classes/class-core.php',
+    'WPFactory\\RSCFP\\Editor' => $baseDir . '/src/classes/class-editor.php',
     'WPFactory\\RSCFP\\Fix' => $baseDir . '/src/classes/class-fix.php',
     'WPFactory\\RSCFP\\Links' => $baseDir . '/src/classes/class-links.php',
     'WPFactory\\RSCFP\\Settings' => $baseDir . '/src/classes/class-settings.php',

@@ -52,7 +52,7 @@ $trscfp_uninstall = function () {
 		if ( is_array( $settings ) && isset( $settings['delete_data'] ) && 'on' === $settings['delete_data'] ) {
 			$wpdb->query( "DROP TABLE IF EXISTS {$wpdb->prefix}trscfp_links" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Our own table, removed on request.
 			delete_post_meta_by_key( '_trscfp_original_post_name' );
-			foreach ( array( 'trscfp_settings', 'trscfp_db_version', 'trscfp_general', 'trscfp_on_activation' ) as $option ) {
+			foreach ( array( 'trscfp_settings', 'trscfp_db_version', 'trscfp_general', 'trscfp_on_activation', 'trscfp_ai_answers' ) as $option ) {
 				delete_option( $option );
 			}
 		}

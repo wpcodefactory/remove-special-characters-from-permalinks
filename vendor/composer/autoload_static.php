@@ -18,6 +18,7 @@ class ComposerStaticInitWPFactoryRSCFP
         'WPFactory\\RSCFP\\Ai' => __DIR__ . '/../..' . '/src/classes/class-ai.php',
         'WPFactory\\RSCFP\\CLI' => __DIR__ . '/../..' . '/src/classes/class-cli.php',
         'WPFactory\\RSCFP\\Core' => __DIR__ . '/../..' . '/src/classes/class-core.php',
+        'WPFactory\\RSCFP\\Editor' => __DIR__ . '/../..' . '/src/classes/class-editor.php',
         'WPFactory\\RSCFP\\Fix' => __DIR__ . '/../..' . '/src/classes/class-fix.php',
         'WPFactory\\RSCFP\\Links' => __DIR__ . '/../..' . '/src/classes/class-links.php',
         'WPFactory\\RSCFP\\Settings' => __DIR__ . '/../..' . '/src/classes/class-settings.php',
