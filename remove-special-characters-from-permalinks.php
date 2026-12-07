@@ -4,6 +4,7 @@
  * Plugin URI: https://wordpress.org/plugins/remove-special-characters-from-permalinks/
  * Description: Removes special characters from permalinks.
  * Version: 1.1.2
+ * Requires PHP: 7.4
  * Author: WPFactory
  * Author URI: https://wpfactory.com
  * License: GNU General Public License v3.0
