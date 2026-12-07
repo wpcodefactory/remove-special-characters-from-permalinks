@@ -11,7 +11,7 @@ body.rsc-screen #wpfooter{position:static}
   --bg:#F7F4EA; --surface:#FFFFFF; --surface-2:#FBF9F3; --line:#E6E0CF; --line-strong:#CFC8B4;
   --ink:#171509; --muted:#5E5A4C; --accent:#6BBFFF; --accent-hover:#56B2F7; --accent-ink:#0B4F86; --accent-soft:#EAF5FF; --accent-line:#B9DCF7;
   --ok:#1F7A43; --ok-soft:#E7F5EC; --ok-line:#B8DFC6; --warn:#8A5200; --warn-soft:#FFF4E0; --warn-line:#E8C98A;
-  --bad:#B42318; --bad-soft:#FDECEA; --bad-line:#F3C1BB; --neutral-soft:#EFEBDF; --placeholder:#8A8573; --on-ink:#FFFFFF; --switch-off:#CFC8B4;
+  --bad:#B42318; --bad-soft:#FDECEA; --bad-line:#F3C1BB; --neutral-soft:#EFEBDF; --placeholder:#736E5D; --on-ink:#FFFFFF; --switch-off:#8E8775; --ctl-line:#8E8775;
   --note:#FFF8E1; --note-line:#E8C98A;
   --r-card:22px; --r-ctl:12px; --r-pill:999px;
   --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:20px; --s6:24px; --s8:32px;
@@ -97,7 +97,7 @@ body.rsc-screen #wpfooter{position:static}
 .rsc-app .btn-sm{height:32px;padding:0 14px;font-size:13px}
 .rsc-app .btn-xs{height:28px;padding:0 10px;font-size:12px}
 .rsc-app .btn[disabled]{opacity:.5;cursor:not-allowed}
-.rsc-app .btn:focus-visible,.rsc-app .input:focus-visible,.rsc-app .select:focus-visible,.rsc-app textarea:focus-visible,.rsc-app .seg button:focus-visible,.rsc-app .tabs button:focus-visible,.rsc-app .sug:focus-visible,.rsc-app .nav a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.rsc-app .btn:focus-visible,.rsc-app .input:focus-visible,.rsc-app .select:focus-visible,.rsc-app textarea:focus-visible,.rsc-app .seg button:focus-visible,.rsc-app .tabs button:focus-visible,.rsc-app .sug:focus-visible,.rsc-app .nav a:focus-visible{outline:3px solid var(--accent-ink);outline-offset:2px}
 
 /* Chips: status only, never links */
 .rsc-app .chip{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 8px;border-radius:6px;font-size:12px;font-weight:600;white-space:nowrap}
@@ -109,14 +109,14 @@ body.rsc-screen #wpfooter{position:static}
 .rsc-app .ai-tag{display:inline-flex;align-items:center;height:20px;padding:0 6px;border-radius:6px;font-size:11px;font-weight:700;background:var(--accent-soft);color:var(--accent-ink);border:1px solid var(--accent-line);flex-shrink:0}
 
 /* Inputs */
-.rsc-app .input,.rsc-app .select{height:40px;border:1px solid var(--line-strong);border-radius:var(--r-ctl);background-color:var(--surface);padding:0 12px;font-size:14px;color:var(--ink);min-width:0;width:100%;max-width:100%;margin:0}
-.rsc-app .input:focus,.rsc-app .select:focus,.rsc-app textarea:focus{border-color:var(--accent-ink);outline:0}
+.rsc-app .input,.rsc-app .select{height:40px;border:1px solid var(--ctl-line);border-radius:var(--r-ctl);background-color:var(--surface);padding:0 12px;font-size:14px;color:var(--ink);min-width:0;width:100%;max-width:100%;margin:0}
+.rsc-app .input:focus,.rsc-app .select:focus,.rsc-app textarea:focus{border-color:var(--accent-ink);box-shadow:0 0 0 1px var(--accent-ink);outline:0}
 .rsc-app .input::placeholder,.rsc-app textarea::placeholder{color:var(--placeholder)}
 .rsc-app .input-sm{height:32px;font-size:13px}
 .rsc-app .input-num{width:96px!important;text-align:center;font-weight:600}
 .rsc-app .input-mono{font-family:var(--mono);font-size:13px}
 .rsc-app .select{appearance:none;-webkit-appearance:none;padding-right:36px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%235E5A4C' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;background-size:12px 8px}
-.rsc-app textarea{display:block;width:100%;min-height:80px;border:1px solid var(--line-strong);border-radius:var(--r-ctl);padding:10px 12px;font:14px/1.5 var(--font);color:var(--ink);background:var(--surface);resize:vertical;margin:0}
+.rsc-app textarea{display:block;width:100%;min-height:80px;border:1px solid var(--ctl-line);border-radius:var(--r-ctl);padding:10px 12px;font:14px/1.5 var(--font);color:var(--ink);background:var(--surface);resize:vertical;margin:0}
 .rsc-app input[type="checkbox"],.rsc-app input[type="radio"]{margin:0;accent-color:var(--accent-ink);width:16px;height:16px}
 
 /* Segmented control */
@@ -151,7 +151,7 @@ body.rsc-screen #wpfooter{position:static}
 .rsc-app .switch::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:var(--surface);box-shadow:0 1px 2px rgba(0,0,0,.2);transition:left .15s}
 .rsc-app .toggle input:checked + .switch{background:var(--accent-ink)}
 .rsc-app .toggle input:checked + .switch::after{left:19px}
-.rsc-app .toggle:has(input:focus-visible){outline:3px solid var(--accent);outline-offset:2px;border-radius:var(--r-pill)}
+.rsc-app .toggle:has(input:focus-visible){outline:3px solid var(--accent-ink);outline-offset:2px;border-radius:var(--r-pill)}
 .rsc-app .toggle .state{min-width:22px}
 
 /* Settings rows: title and help on the left, control on the right */
@@ -281,13 +281,13 @@ body.rsc-screen #wpfooter{position:static}
 .rsc-app .seg label{font:600 13px var(--font);color:var(--muted);min-height:32px;padding:6px 14px;border-radius:var(--r-pill);cursor:pointer;display:inline-flex;gap:6px;align-items:center;position:relative;margin:0}
 .rsc-app .seg label input{position:absolute;opacity:0;width:1px;height:1px;margin:0}
 .rsc-app .seg label.on,.rsc-app .seg label:has(input:checked){background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(23,21,9,.14)}
-.rsc-app .seg label:has(input:focus-visible){outline:3px solid var(--accent);outline-offset:2px}
+.rsc-app .seg label:has(input:focus-visible){outline:3px solid var(--accent-ink);outline-offset:2px}
 
 /* Underline tabs made of links */
 .rsc-app .tabs a{font:600 14px var(--font);color:var(--muted);padding:12px 10px;border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap;text-decoration:none}
 .rsc-app .tabs a:hover{color:var(--ink);text-decoration:none}
 .rsc-app .tabs a.on{color:var(--ink);border-bottom-color:var(--ink)}
-.rsc-app .tabs a:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
+.rsc-app .tabs a:focus-visible{outline:3px solid var(--accent-ink);outline-offset:-3px}
 
 /* Fix table: the AI note and a working row */
 .rsc-app tr.is-busy td{opacity:.55}
@@ -320,6 +320,24 @@ body.rsc-screen #wpfooter{position:static}
   .rsc-app .btn-sm{min-height:32px;padding-top:6px;padding-bottom:6px}
   .rsc-app .btn-xs{min-height:28px;padding-top:4px;padding-bottom:4px}
   .rsc-app .stat-num{font-size:34px}
+}
+/* Narrow screens: table rows stack as label and value (admin.js adds the labels and .is-stack) */
+@media (max-width:782px){
+  .rsc-app .table.is-stack{min-width:0}
+  .rsc-app .table.is-stack thead th:not(.c-check){position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;padding:0;border:0}
+  .rsc-app .table.is-stack thead tr{display:block;background:var(--surface-2);border-bottom:1px solid var(--line)}
+  .rsc-app .table.is-stack thead th.c-check{display:flex;align-items:center;gap:8px;width:auto;border:0;text-transform:none;letter-spacing:0;font-size:13px;color:var(--ink)}
+  .rsc-app .table.is-stack thead th.c-check::after{content:attr(data-label)}
+  .rsc-app .table.is-stack tbody,.rsc-app .table.is-stack tr{display:block}
+  .rsc-app .table.is-stack tbody tr{padding:10px var(--s4);border-bottom:1px solid var(--line)}
+  .rsc-app .table.is-stack tbody tr:last-child{border-bottom:0}
+  .rsc-app .table.is-stack td{display:block;position:relative;padding:4px 0 4px 108px!important;border:0;text-align:left;overflow-wrap:anywhere;min-height:28px}
+  .rsc-app .table.is-stack td::before{content:attr(data-label);position:absolute;left:0;top:6px;width:96px;font-size:12px;font-weight:600;line-height:1.3;color:var(--muted)}
+  .rsc-app .table.is-stack td[data-label=""]{padding-left:0!important;min-height:0}
+  .rsc-app .table.is-stack td form{display:inline-block;margin-right:8px}
+  .rsc-app .table.is-stack td > .btn-text:first-child,.rsc-app .table.is-stack td > form:first-child .btn-text{padding-left:0}
+  .rsc-app .table.is-stack td[data-label=""]::before{content:none}
+  .rsc-app .table.is-stack .num,.rsc-app .table.is-stack .c-ai{text-align:left;width:auto;white-space:normal}
 }
 @media (prefers-reduced-motion:reduce){.rsc-app *{transition:none!important}}
 .rsc-app form.rsc-inline{display:inline}

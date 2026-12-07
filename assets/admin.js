@@ -338,4 +338,44 @@
 			} );
 		} );
 	} );
+
+	/* Narrow screens: each cell gets its column name, so a row can stack as label and value. Without this file the
+	   tables keep their sideways scroll. */
+	function stackTables() {
+		app.querySelectorAll( '.table-wrap > .table' ).forEach( function ( table ) {
+			var names = [];
+			table.querySelectorAll( 'thead th' ).forEach( function ( th ) {
+				var span = parseInt( th.getAttribute( 'colspan' ), 10 ) || 1;
+				for ( var i = 0; i < span; i++ ) {
+					names.push( th.textContent.trim() );
+				}
+			} );
+			table.querySelectorAll( 'tbody tr' ).forEach( function ( tr ) {
+				var col = 0;
+				Array.prototype.forEach.call( tr.children, function ( td ) {
+					var span = parseInt( td.getAttribute( 'colspan' ), 10 ) || 1;
+					if ( ! td.hasAttribute( 'data-label' ) ) {
+						td.setAttribute( 'data-label', 1 === span && names[ col ] ? names[ col ] : '' );
+					}
+					col += span;
+				} );
+			} );
+			table.querySelectorAll( 'thead th.c-check' ).forEach( function ( th ) {
+				var box = th.querySelector( 'input' );
+				th.setAttribute( 'data-label', box ? box.getAttribute( 'aria-label' ) || '' : '' );
+			} );
+			table.classList.add( 'is-stack' );
+		} );
+	}
+	stackTables();
+	if ( window.MutationObserver ) {
+		new MutationObserver( function ( list ) {
+			for ( var i = 0; i < list.length; i++ ) {
+				if ( list[ i ].addedNodes.length ) {
+					stackTables();
+					return;
+				}
+			}
+		} ).observe( app, { childList: true, subtree: true } );
+	}
 }() );
