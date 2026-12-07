@@ -2,6 +2,9 @@
 /.github
 /node_modules
 /.wordpress-org
+/wporg_assets
+.gitattributes
+composer.lock
 .idea
 .distignore
 .eslintrc.js
