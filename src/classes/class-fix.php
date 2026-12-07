@@ -160,7 +160,7 @@ if ( ! class_exists( 'WPFactory\RSCFP\Fix' ) ) {
 				$statuses = $include_private ? array( 'publish', 'private', 'future', 'draft', 'pending' ) : array( 'publish' );
 				$in_types = implode( ',', array_fill( 0, count( $types ), '%s' ) );
 				$in_stat  = implode( ',', array_fill( 0, count( $statuses ), '%s' ) );
-				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Placeholders built above; the screen shows live data.
+				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- Placeholders built above; the screen shows live data.
 				$posts = $wpdb->get_results( $wpdb->prepare( "SELECT ID FROM {$wpdb->posts} WHERE post_type IN ($in_types) AND post_status IN ($in_stat) AND post_name <> '' AND post_name REGEXP %s ORDER BY ID DESC LIMIT %d", array_merge( $types, $statuses, array( '[^-a-zA-Z0-9_.]', (int) $limit ) ) ) );
 				foreach ( $posts as $found ) {
 					$row = $this->post_row( get_post( (int) $found->ID ), $core );
@@ -172,7 +172,7 @@ if ( ! class_exists( 'WPFactory\RSCFP\Fix' ) ) {
 			$taxonomies = $this->taxonomies();
 			if ( $taxonomies ) {
 				$in = implode( ',', array_fill( 0, count( $taxonomies ), '%s' ) );
-				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Placeholders built above; the screen shows live data.
+				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- Placeholders built above; the screen shows live data.
 				$terms = $wpdb->get_results( $wpdb->prepare( "SELECT t.term_id, tt.taxonomy FROM {$wpdb->terms} t INNER JOIN {$wpdb->term_taxonomy} tt ON tt.term_id = t.term_id WHERE tt.taxonomy IN ($in) AND t.slug REGEXP %s ORDER BY t.term_id DESC LIMIT %d", array_merge( $taxonomies, array( '[^-a-zA-Z0-9_.]', (int) $limit ) ) ) );
 				foreach ( $terms as $found ) {
 					$row = $this->term_row( get_term( (int) $found->term_id, $found->taxonomy ), $core );

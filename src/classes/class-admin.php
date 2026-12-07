@@ -1108,6 +1108,7 @@ if ( ! class_exists( 'WPFactory\RSCFP\Admin' ) ) {
 
 		public function ajax_fix_start() {
 			$this->check( true );
+			// phpcs:ignore WordPress.Security.NonceVerification.Missing -- check() verified the nonce.
 			$credits = isset( $_POST['credits'] ) ? absint( $_POST['credits'] ) : 0;
 			$run     = Fix::instance()->start( $this->posted_items(), $credits );
 			if ( is_wp_error( $run ) ) {
@@ -1175,6 +1176,7 @@ if ( ! class_exists( 'WPFactory\RSCFP\Admin' ) ) {
 
 		public function post_undo_link() {
 			$this->check();
+			// phpcs:ignore WordPress.Security.NonceVerification.Missing -- check() verified the nonce.
 			$id   = isset( $_POST['link'] ) ? absint( $_POST['link'] ) : 0;
 			$undo = Fix::instance()->undo_link( $id );
 			$args = is_wp_error( $undo ) ? array( 'error' => rawurlencode( $undo->get_error_message() ) ) : array( 'undone' => 1 );
@@ -1183,6 +1185,7 @@ if ( ! class_exists( 'WPFactory\RSCFP\Admin' ) ) {
 
 		public function ajax_undo_link() {
 			$this->check( true );
+			// phpcs:ignore WordPress.Security.NonceVerification.Missing -- check() verified the nonce.
 			$id   = isset( $_POST['link'] ) ? absint( $_POST['link'] ) : 0;
 			$undo = Fix::instance()->undo_link( $id );
 			if ( is_wp_error( $undo ) ) {
@@ -1226,7 +1229,7 @@ if ( ! class_exists( 'WPFactory\RSCFP\Admin' ) ) {
 				array_push( $args, $like, $like, $title, $title );
 			}
 			$from = "FROM {$table} l LEFT JOIN {$wpdb->posts} p ON (l.object_type = 'post' AND p.ID = l.object_id) LEFT JOIN {$wpdb->terms} t ON (l.object_type = 'term' AND t.term_id = l.object_id) WHERE " . implode( ' AND ', $where );
-			// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Own table; the conditions are fixed strings and placeholders.
+			// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- Own table; the conditions are fixed strings and placeholders.
 			$total = (int) $wpdb->get_var( $args ? $wpdb->prepare( "SELECT COUNT(*) {$from}", $args ) : "SELECT COUNT(*) {$from}" );
 			$rows  = $wpdb->get_results( $wpdb->prepare( "SELECT l.*, p.post_title, t.name AS term_name {$from} ORDER BY l.id DESC LIMIT %d", array_merge( $args, array( (int) $limit ) ) ) );
 			// phpcs:enable

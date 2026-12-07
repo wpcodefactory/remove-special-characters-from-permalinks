@@ -297,7 +297,7 @@ if ( ! class_exists( 'WPFactory\RSCFP\Links' ) ) {
 				$target .= ( false === strpos( $target, '?' ) ? '?' : '&' ) . $query;
 			}
 			foreach ( array_unique( $this->used ) as $id ) {
-				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Visit count on our own table.
+				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared -- Visit count on our own table (name from $wpdb->prefix).
 				$wpdb->query( $wpdb->prepare( 'UPDATE ' . self::table() . ' SET hits = hits + 1, last_hit_gmt = %s WHERE id = %d', current_time( 'mysql', true ), $id ) );
 			}
 			wp_safe_redirect( $target, 301, 'Remove Special Characters From Permalinks' );
@@ -369,7 +369,7 @@ if ( ! class_exists( 'WPFactory\RSCFP\Links' ) ) {
 				return null;
 			}
 			if ( self::DB_VERSION === get_option( 'trscfp_db_version' ) ) {
-				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Own table, 404s only.
+				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared -- Own table (name from $wpdb->prefix), 404s only.
 				$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT id, object_type, object_id, old_path FROM ' . self::table() . " WHERE old_hash = %s AND status = 'active' ORDER BY id DESC LIMIT 10", md5( $norm ) ) );
 				foreach ( $rows as $row ) {
 					$item = $row->old_path === $norm ? $this->live( $row->object_type, (int) $row->object_id ) : null;
@@ -486,7 +486,7 @@ if ( ! class_exists( 'WPFactory\RSCFP\Links' ) ) {
 			if ( self::DB_VERSION !== get_option( 'trscfp_db_version' ) ) {
 				return 0;
 			}
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Own table, plugin screen only.
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared -- Own table (name from $wpdb->prefix), plugin screen only.
 			return (int) $wpdb->get_var( 'SELECT COUNT(*) FROM ' . self::table() . " WHERE status = 'active'" );
 		}
 
@@ -501,7 +501,7 @@ if ( ! class_exists( 'WPFactory\RSCFP\Links' ) ) {
 			$pages = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(DISTINCT m.post_id) FROM {$wpdb->postmeta} m INNER JOIN {$wpdb->posts} p ON p.ID = m.post_id WHERE m.meta_key = %s AND p.post_status = 'publish' AND p.post_type IN ($in)", array_merge( array( self::META ), $types ) ) );
 			$terms = 0;
 			if ( self::DB_VERSION === get_option( 'trscfp_db_version' ) ) {
-				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Own table, Plugins screen only.
+				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared -- Own table (name from $wpdb->prefix), Plugins screen only.
 				$terms = (int) $wpdb->get_var( 'SELECT COUNT(DISTINCT object_id) FROM ' . self::table() . " WHERE object_type = 'term' AND status = 'active'" );
 			}
 			return $pages + $terms;
