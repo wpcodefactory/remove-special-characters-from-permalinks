@@ -1,20 +1,1552 @@
-#, fuzzy
+# Copyright (C) 2026 WPFactory
+# This file is distributed under the GPLv3.
 msgid ""
 msgstr ""
-"Project-Id-Version: Remove Special Characters from Permalinks\n"
-"POT-Creation-Date: 2018-09-26 16:42-0300\n"
-"PO-Revision-Date: 2017-01-17 13:05-0200\n"
-"Last-Translator: \n"
-"Language-Team: \n"
-"Language: en\n"
+"Project-Id-Version: Remove Special Characters From Permalinks\n"
+"Report-Msgid-Bugs-To: https://wpfactory.com/\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"X-Generator: Poedit 2.1.1\n"
-"X-Poedit-Basepath: ..\n"
+"POT-Creation-Date: 2026-12-07T15:43:48+00:00\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
-"X-Poedit-KeywordsList: __;_e;__ngettext:1,2;_n:1,2;__ngettext_noop:1,2;_n_noop:1,2;_c;_nc:4c,1,2;_x:1,2c;_nx:4c,1,2;_nx_noop:4c,1,2;_ex:1,2c;esc_attr__;esc_attr_e;esc_attr_x:1,2c;esc_html__;eschtml_e;esc_html_x:1,2c;esc_html_e\n"
-"X-Poedit-SearchPath-0: .\n"
-"X-Poedit-SearchPathExcluded-0: assets\n"
-"X-Poedit-SearchPathExcluded-1: tasks\n"
-"X-Poedit-SearchPathExcluded-2: vendor\n"
+"X-Domain: remove-special-characters-from-permalinks\n"
+
+#: src/classes/class-admin.php:92
+#: src/classes/class-admin.php:474
+msgid "Overview"
+msgstr ""
+
+#: src/classes/class-admin.php:93
+#: src/classes/class-admin.php:724
+#: src/classes/class-admin.php:880
+#: src/classes/class-admin.php:975
+#: src/classes/class-admin.php:1296
+msgid "Fix existing links"
+msgstr ""
+
+#: src/classes/class-admin.php:94
+#: src/classes/class-admin.php:579
+#: src/classes/class-admin.php:1278
+#: src/classes/class-admin.php:1279
+msgid "Recent changes"
+msgstr ""
+
+#. translators: %s: list of content types, for example "posts, pages and products"
+#: src/classes/class-admin.php:97
+#: src/classes/class-admin.php:483
+#: src/classes/class-admin.php:486
+#: src/classes/class-admin.php:1376
+#: src/classes/class-admin.php:1377
+#: src/classes/class-core.php:580
+msgid "Settings"
+msgstr ""
+
+#. translators: %s: time
+#: src/classes/class-admin.php:134
+msgid "Today, %s"
+msgstr ""
+
+#. translators: %s: letter table name
+#. translators: %s: list of content types
+#. translators: %s: number of old links
+#: src/classes/class-admin.php:162
+#: src/classes/class-admin.php:539
+#: src/classes/class-admin.php:544
+#: src/classes/class-admin.php:546
+#: src/classes/class-admin.php:549
+msgid "On"
+msgstr ""
+
+#. translators: %s: list of content types
+#: src/classes/class-admin.php:162
+#: src/classes/class-admin.php:541
+#: src/classes/class-admin.php:544
+#: src/classes/class-admin.php:551
+msgid "Off"
+msgstr ""
+
+#: src/classes/class-admin.php:231
+#: src/classes/class-admin.php:232
+#: src/classes/class-admin.php:335
+#: src/classes/class-admin.php:339
+msgid "Remove Special Characters"
+msgstr ""
+
+#: src/classes/class-admin.php:284
+#: src/classes/class-admin.php:1482
+msgid "All changes saved"
+msgstr ""
+
+#: src/classes/class-admin.php:285
+msgid "You have unsaved changes"
+msgstr ""
+
+#: src/classes/class-admin.php:286
+msgid "Something went wrong. Reload the page and try again."
+msgstr ""
+
+#: src/classes/class-admin.php:287
+#: src/classes/class-admin.php:937
+#: src/classes/class-admin.php:1191
+#: src/classes/class-admin.php:1317
+msgid "Undone: the old link is back"
+msgstr ""
+
+#: src/classes/class-admin.php:288
+msgid "Put back the old links of this run and remove their redirects?"
+msgstr ""
+
+#: src/classes/class-admin.php:289
+msgid "Links written with AI. Check them, then fix."
+msgstr ""
+
+#: src/classes/class-admin.php:290
+msgid "AI could not write a link for this title."
+msgstr ""
+
+#: src/classes/class-admin.php:291
+#: src/classes/class-admin.php:905
+msgid "Stopping after this batch"
+msgstr ""
+
+#: src/classes/class-admin.php:303
+msgid "Sorry, you are not allowed to open this page."
+msgstr ""
+
+#: src/classes/class-admin.php:337
+msgctxt "edition tag"
+msgid "PRO"
+msgstr ""
+
+#. translators: %s: number of credits
+#: src/classes/class-admin.php:356
+#: src/classes/class-admin.php:364
+#: src/classes/class-admin.php:768
+#: src/classes/class-admin.php:810
+#: src/classes/class-admin.php:845
+#: src/classes/class-admin.php:999
+msgid "AI"
+msgstr ""
+
+#: src/classes/class-admin.php:356
+#: src/classes/class-editor.php:61
+msgid "Not connected"
+msgstr ""
+
+#: src/classes/class-admin.php:360
+#: src/classes/class-ai.php:121
+#: src/classes/class-editor.php:75
+msgid "Buy credits"
+msgstr ""
+
+#. translators: %s: number of credits
+#: src/classes/class-admin.php:363
+msgid "AI credits"
+msgstr ""
+
+#. translators: %s: number of credits
+#: src/classes/class-admin.php:363
+#: src/classes/class-editor.php:82
+msgid "%s credit"
+msgid_plural "%s credits"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/classes/class-admin.php:373
+msgid "Settings saved."
+msgstr ""
+
+#: src/classes/class-admin.php:376
+msgid "Undone: the old link is back."
+msgstr ""
+
+#: src/classes/class-admin.php:379
+#: src/classes/class-core.php:484
+msgid "Readable links for other alphabets are on. Each item gets its new link the next time it is saved, and its old link keeps working."
+msgstr ""
+
+#. translators: 1: alphabet name, for example Cyrillic, 2: a title in that alphabet, 3: the link it becomes
+#: src/classes/class-admin.php:410
+msgid "Titles in %1$s can now become readable links: \"%2$s\" becomes %3$s. Your links stay as they are until an item is saved again."
+msgstr ""
+
+#. translators: 1: alphabet name, for example Cyrillic, 2: a title in that alphabet, 3: the link it becomes
+#: src/classes/class-admin.php:411
+#: src/classes/class-core.php:517
+msgid "Turn on"
+msgstr ""
+
+#: src/classes/class-admin.php:423
+msgid "posts"
+msgstr ""
+
+#: src/classes/class-admin.php:424
+msgid "pages"
+msgstr ""
+
+#: src/classes/class-admin.php:425
+msgid "products"
+msgstr ""
+
+#: src/classes/class-admin.php:426
+msgid "categories"
+msgstr ""
+
+#: src/classes/class-admin.php:427
+msgid "tags"
+msgstr ""
+
+#. translators: 1: list of items, 2: last item
+#: src/classes/class-admin.php:452
+msgid "%1$s and %2$s"
+msgstr ""
+
+#. translators: %s: language
+#: src/classes/class-admin.php:466
+msgid "%s, from the site language"
+msgstr ""
+
+#. translators: %s: language
+#: src/classes/class-admin.php:466
+msgid "General, from the site language"
+msgstr ""
+
+#: src/classes/class-admin.php:475
+msgid "Clean, readable links"
+msgstr ""
+
+#: src/classes/class-admin.php:476
+msgid "Emoji, symbols and letters from other alphabets become readable links when you save. Old links keep working."
+msgstr ""
+
+#: src/classes/class-admin.php:481
+msgid "Your links use the Plain setting (?p=123), so they have nothing to clean. Choose Post name to get readable links."
+msgstr ""
+
+#: src/classes/class-admin.php:481
+msgid "Permalink settings"
+msgstr ""
+
+#: src/classes/class-admin.php:483
+msgid "Off: no content type gets clean links when you save."
+msgstr ""
+
+#. translators: %s: list of content types, for example "posts, pages and products"
+#: src/classes/class-admin.php:486
+msgid "On:"
+msgstr ""
+
+#. translators: %s: list of content types, for example "posts, pages and products"
+#: src/classes/class-admin.php:486
+msgid "new %s get clean links"
+msgstr ""
+
+#: src/classes/class-admin.php:491
+msgid "Links you can clean"
+msgstr ""
+
+#. translators: %s: number of links
+#: src/classes/class-admin.php:500
+msgid "link on your site can be cleaned"
+msgid_plural "links on your site can be cleaned"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: number of links
+#: src/classes/class-admin.php:501
+msgid "Nothing changes until you choose."
+msgstr ""
+
+#: src/classes/class-admin.php:502
+#: src/classes/class-admin.php:740
+msgid "Preview"
+msgstr ""
+
+#: src/classes/class-admin.php:504
+msgid "links need cleaning"
+msgstr ""
+
+#: src/classes/class-admin.php:505
+msgid "Every published link on your site is readable."
+msgstr ""
+
+#: src/classes/class-admin.php:511
+msgid "Try it"
+msgstr ""
+
+#: src/classes/class-admin.php:511
+msgid "Type a title and see the link it gets. Nothing is saved."
+msgstr ""
+
+#. translators: %s: letter table name
+#: src/classes/class-admin.php:514
+msgid "Letter table: %s"
+msgstr ""
+
+#: src/classes/class-admin.php:520
+msgid "Title"
+msgstr ""
+
+#: src/classes/class-admin.php:522
+msgid "Or try:"
+msgstr ""
+
+#: src/classes/class-admin.php:527
+msgid "Show the link"
+msgstr ""
+
+#: src/classes/class-admin.php:529
+msgid "Link it gets"
+msgstr ""
+
+#: src/classes/class-admin.php:536
+msgid "What is on"
+msgstr ""
+
+#: src/classes/class-admin.php:536
+msgid "Change"
+msgstr ""
+
+#. translators: %s: letter table name
+#: src/classes/class-admin.php:539
+#: src/classes/class-admin.php:541
+#: src/classes/class-admin.php:1385
+msgid "Letters"
+msgstr ""
+
+#. translators: %s: letter table name
+#: src/classes/class-admin.php:539
+msgid "Written in Latin letters with the %s table. Letters are never dropped."
+msgstr ""
+
+#. translators: %s: letter table name
+#: src/classes/class-admin.php:539
+msgid "general"
+msgstr ""
+
+#: src/classes/class-admin.php:541
+msgid "Letters from other alphabets are left out of links. Turn on Latin letters in Settings to keep them."
+msgstr ""
+
+#. translators: %s: list of content types
+#: src/classes/class-admin.php:544
+msgid "Content"
+msgstr ""
+
+#. translators: %s: list of content types
+#: src/classes/class-admin.php:544
+msgid "%s, when you save them"
+msgstr ""
+
+#. translators: %s: list of content types
+#: src/classes/class-admin.php:544
+msgid "Nothing is cleaned when you save."
+msgstr ""
+
+#. translators: %s: number of old links
+#: src/classes/class-admin.php:546
+#: src/classes/class-admin.php:549
+#: src/classes/class-admin.php:551
+#: src/classes/class-admin.php:1420
+msgid "Old links"
+msgstr ""
+
+#: src/classes/class-admin.php:546
+msgid "Kept working: when a link changes, visitors on the old one are sent to the new one"
+msgstr ""
+
+#. translators: %s: number of old links
+#: src/classes/class-admin.php:549
+msgid "Kept working: %s old link sends visitors to the new one"
+msgid_plural "Kept working: %s old links send visitors to the new ones"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/classes/class-admin.php:551
+msgid "Not forwarded by this plugin. Posts and products still use WordPress's own forwarding."
+msgstr ""
+
+#. translators: %s: example link
+#: src/classes/class-admin.php:554
+#: src/classes/class-admin.php:557
+msgid "Permalinks"
+msgstr ""
+
+#: src/classes/class-admin.php:554
+msgid "Plain: links are ?p=123, so there is nothing to clean"
+msgstr ""
+
+#: src/classes/class-admin.php:554
+msgid "Plain"
+msgstr ""
+
+#. translators: %s: example link
+#: src/classes/class-admin.php:557
+msgid "Readable, for example %s"
+msgstr ""
+
+#. translators: %s: example link
+#: src/classes/class-admin.php:557
+msgid "OK"
+msgstr ""
+
+#: src/classes/class-admin.php:560
+msgid "WooCommerce"
+msgstr ""
+
+#: src/classes/class-admin.php:560
+msgid "Found: product and product category links are cleaned too"
+msgstr ""
+
+#: src/classes/class-admin.php:560
+msgid "Found"
+msgstr ""
+
+#: src/classes/class-admin.php:566
+#: src/classes/class-admin.php:1432
+msgid "AI links"
+msgstr ""
+
+#: src/classes/class-admin.php:567
+msgid "For titles in Chinese, Japanese, Korean and other scripts with no letter table, AI can write a readable link. You pick it, then save as usual."
+msgstr ""
+
+#: src/classes/class-admin.php:568
+msgid "1 credit for a link in the editor. About 1 credit for 25 links in Fix existing links."
+msgstr ""
+
+#: src/classes/class-admin.php:570
+msgid "Connected to WPFactory AI"
+msgstr ""
+
+#: src/classes/class-admin.php:570
+#: src/classes/class-admin.php:1434
+msgid "Usage"
+msgstr ""
+
+#: src/classes/class-admin.php:572
+msgid "You get 100 free credits a month."
+msgstr ""
+
+#: src/classes/class-admin.php:572
+#: src/classes/class-admin.php:1436
+#: src/classes/class-ai.php:117
+msgid "Connect"
+msgstr ""
+
+#: src/classes/class-admin.php:581
+msgid "See all"
+msgstr ""
+
+#: src/classes/class-admin.php:588
+msgid "No links changed yet. New posts, pages and products get clean links when you save them."
+msgstr ""
+
+#: src/classes/class-admin.php:594
+msgid "Pro adds"
+msgstr ""
+
+#: src/classes/class-admin.php:596
+msgid "Link rules: most words, words to leave out, replacements and exceptions, per content type"
+msgstr ""
+
+#: src/classes/class-admin.php:597
+msgid "Redirect manager with visit counts, chain and loop checks, CSV import and export"
+msgstr ""
+
+#: src/classes/class-admin.php:598
+msgid "Weekly health scan with an email report"
+msgstr ""
+
+#: src/classes/class-admin.php:599
+msgid "WooCommerce attribute links, such as colors and sizes"
+msgstr ""
+
+#: src/classes/class-admin.php:600
+msgid "WPML and Polylang: the right letter table for each language"
+msgstr ""
+
+#: src/classes/class-admin.php:605
+msgid "See what Pro adds"
+msgstr ""
+
+#: src/classes/class-admin.php:636
+msgid "Nothing readable is left. AI can write a link in the editor, or type one."
+msgstr ""
+
+#: src/classes/class-admin.php:637
+msgid "Nothing readable is left. Type a link in the editor."
+msgstr ""
+
+#. translators: %s: script name, for example Chinese
+#: src/classes/class-admin.php:642
+msgid "No letter table for %s: the letters stay as they are."
+msgstr ""
+
+#. translators: %s: script name, for example Chinese
+#: src/classes/class-admin.php:643
+msgid "No letter table for these letters: they stay as they are."
+msgstr ""
+
+#: src/classes/class-admin.php:645
+msgid "AI can write a readable link in the editor."
+msgstr ""
+
+#: src/classes/class-admin.php:648
+msgid "Letters from other alphabets written in Latin letters."
+msgstr ""
+
+#: src/classes/class-admin.php:650
+msgid "Letters from other alphabets are left out. Turn on Latin letters in Settings to keep them."
+msgstr ""
+
+#: src/classes/class-admin.php:653
+msgid "Emoji and symbols removed."
+msgstr ""
+
+#: src/classes/class-admin.php:656
+msgid "Nothing to clean: this title already gives a readable link."
+msgstr ""
+
+#. translators: %s: number of links
+#: src/classes/class-admin.php:726
+msgid "%s link can be cleaned"
+msgid_plural "%s links can be cleaned"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: number of links
+#: src/classes/class-admin.php:726
+msgid "Every link is clean"
+msgstr ""
+
+#. translators: %s: number of links
+#: src/classes/class-admin.php:727
+msgid "Find links on your site with emoji, symbols or letters from other alphabets, see what each will become, then fix them. Old links keep working."
+msgstr ""
+
+#: src/classes/class-admin.php:731
+msgid "Links that can be cleaned, by type"
+msgstr ""
+
+#: src/classes/class-admin.php:740
+msgid "Old links keep working: each one redirects to its new link."
+msgstr ""
+
+#. translators: %s: number of links
+#: src/classes/class-admin.php:745
+msgid "Write %s link with AI"
+msgid_plural "Write %s links with AI"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: number of credits
+#: src/classes/class-admin.php:747
+msgid "(about %s credit)"
+msgid_plural "(about %s credits)"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: number of links
+#: src/classes/class-admin.php:751
+msgid "Fix %s link"
+msgid_plural "Fix %s links"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/classes/class-admin.php:756
+msgid "Drafts, private and scheduled posts"
+msgstr ""
+
+#: src/classes/class-admin.php:756
+msgid "Off: only published items are listed. Their links are not public yet, so nothing needs to redirect."
+msgstr ""
+
+#: src/classes/class-admin.php:758
+msgid "Hide them"
+msgstr ""
+
+#: src/classes/class-admin.php:758
+msgid "Show them"
+msgstr ""
+
+#: src/classes/class-admin.php:761
+msgid "Nothing to fix"
+msgstr ""
+
+#: src/classes/class-admin.php:761
+msgid "No link on your site has emoji, symbols or letters from other alphabets. New items get clean links when you save them."
+msgstr ""
+
+#: src/classes/class-admin.php:765
+msgid "Select all"
+msgstr ""
+
+#: src/classes/class-admin.php:766
+#: src/classes/class-admin.php:907
+#: src/classes/class-admin.php:992
+#: src/classes/class-admin.php:1301
+msgid "Item"
+msgstr ""
+
+#: src/classes/class-admin.php:766
+msgid "Current link"
+msgstr ""
+
+#: src/classes/class-admin.php:766
+#: src/classes/class-admin.php:907
+#: src/classes/class-admin.php:992
+#: src/classes/class-admin.php:1301
+msgid "New link"
+msgstr ""
+
+#. translators: 1: rows shown, 2: all rows
+#: src/classes/class-admin.php:778
+msgid "Showing %1$s of %2$s link."
+msgid_plural "Showing %1$s of %2$s links."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: number of rows
+#: src/classes/class-admin.php:780
+msgid "Show %s more"
+msgid_plural "Show %s more"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: item title
+#: src/classes/class-admin.php:797
+msgid "New link for %s"
+msgstr ""
+
+#. translators: %s: item title
+#: src/classes/class-admin.php:807
+msgid "Include %s"
+msgstr ""
+
+#: src/classes/class-admin.php:810
+msgid "Nothing readable left"
+msgstr ""
+
+#. translators: 1: number added to the link, 2: the link without it
+#: src/classes/class-admin.php:813
+msgid "%1$s: %2$s is already used by another item"
+msgstr ""
+
+#: src/classes/class-admin.php:818
+msgid "Only emoji: AI can write a link, or type one."
+msgstr ""
+
+#: src/classes/class-admin.php:818
+msgid "Only emoji: type a link, or leave it unticked."
+msgstr ""
+
+#: src/classes/class-admin.php:821
+msgid "Nothing readable is left: AI can write a link, or type one."
+msgstr ""
+
+#: src/classes/class-admin.php:821
+msgid "Nothing readable is left: type a link, or leave it unticked."
+msgstr ""
+
+#. translators: %s: script name, for example Chinese
+#: src/classes/class-admin.php:826
+msgid "No letter table for %s: the letters stay as they are"
+msgstr ""
+
+#. translators: %s: script name, for example Chinese
+#: src/classes/class-admin.php:827
+msgid "No letter table for these letters: they stay as they are"
+msgstr ""
+
+#. translators: %s: number of characters
+#: src/classes/class-admin.php:833
+msgid "%s character. Tick AI for a shorter link."
+msgid_plural "%s characters. Tick AI for a shorter link."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: number of characters
+#: src/classes/class-admin.php:835
+msgid "%s character."
+msgid_plural "%s characters."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/classes/class-admin.php:845
+msgid "Write this link with AI"
+msgstr ""
+
+#. translators: %s: number of links
+#: src/classes/class-admin.php:883
+msgid "Undoing %s link"
+msgid_plural "Undoing %s links"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: number of links
+#: src/classes/class-admin.php:885
+msgid "Fixing %s link"
+msgid_plural "Fixing %s links"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: number of links
+#: src/classes/class-admin.php:886
+msgid "You can leave this page; the run goes on."
+msgstr ""
+
+#. translators: %s: number of links
+#: src/classes/class-admin.php:886
+msgid "You can leave this page; we will email you when it is done."
+msgstr ""
+
+#. translators: 1: links done, 2: all links
+#: src/classes/class-admin.php:890
+#: src/classes/class-admin.php:895
+msgid "%1$s of %2$s link undone"
+msgid_plural "%1$s of %2$s links undone"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: 1: links done, 2: all links
+#: src/classes/class-admin.php:890
+#: src/classes/class-admin.php:897
+msgid "%1$s of %2$s link fixed"
+msgid_plural "%1$s of %2$s links fixed"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: date and time
+#: src/classes/class-admin.php:900
+msgid "Started %s"
+msgstr ""
+
+#. translators: %s: date and time
+#: src/classes/class-admin.php:901
+msgid "Links done"
+msgstr ""
+
+#: src/classes/class-admin.php:902
+msgid "Each old link comes back as soon as its item is done."
+msgstr ""
+
+#: src/classes/class-admin.php:902
+msgid "Each old link starts redirecting as soon as its new link is saved."
+msgstr ""
+
+#: src/classes/class-admin.php:904
+msgid "Links already put back stay as they are if you stop."
+msgstr ""
+
+#: src/classes/class-admin.php:904
+msgid "Links already fixed stay fixed if you stop."
+msgstr ""
+
+#: src/classes/class-admin.php:905
+msgid "Stop after this batch"
+msgstr ""
+
+#: src/classes/class-admin.php:907
+msgid "Just fixed"
+msgstr ""
+
+#: src/classes/class-admin.php:907
+#: src/classes/class-admin.php:992
+#: src/classes/class-admin.php:1301
+msgid "Old link"
+msgstr ""
+
+#: src/classes/class-admin.php:922
+#: src/classes/class-admin.php:1001
+msgid "No change"
+msgstr ""
+
+#: src/classes/class-admin.php:935
+#: src/classes/class-admin.php:1309
+msgid "Old link redirects"
+msgstr ""
+
+#: src/classes/class-admin.php:935
+msgid "Not public yet: no redirect needed"
+msgstr ""
+
+#: src/classes/class-admin.php:939
+msgid "Left as it was: no readable link"
+msgstr ""
+
+#: src/classes/class-admin.php:941
+msgid "Left as it was: no change"
+msgstr ""
+
+#: src/classes/class-admin.php:943
+msgid "Left as it was: the item is gone"
+msgstr ""
+
+#. translators: %s: number of links
+#: src/classes/class-admin.php:964
+msgid "%s link put back"
+msgid_plural "%s links put back"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: number of links
+#: src/classes/class-admin.php:965
+msgid "The old links are back and their redirects from this run are removed."
+msgstr ""
+
+#. translators: %s: number of links
+#: src/classes/class-admin.php:968
+msgid "%s link fixed"
+msgid_plural "%s links fixed"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: email address
+#: src/classes/class-admin.php:970
+msgid "The run was stopped. Links fixed before it stopped stay fixed, and their old links redirect."
+msgstr ""
+
+#. translators: %s: email address
+#: src/classes/class-admin.php:970
+msgid "Old links redirect to the new ones. A summary was emailed to %s."
+msgstr ""
+
+#. translators: %s: email address
+#: src/classes/class-admin.php:970
+msgid "No link needed a change."
+msgstr ""
+
+#: src/classes/class-admin.php:972
+msgid "See recent changes"
+msgstr ""
+
+#: src/classes/class-admin.php:973
+msgid "New preview"
+msgstr ""
+
+#: src/classes/class-admin.php:978
+msgid "Links fixed"
+msgstr ""
+
+#: src/classes/class-admin.php:979
+msgid "Left as it was"
+msgstr ""
+
+#: src/classes/class-admin.php:980
+msgid "Written with AI"
+msgstr ""
+
+#. translators: %s: number of credits
+#: src/classes/class-admin.php:983
+msgid "%s credit used"
+msgid_plural "%s credits used"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/classes/class-admin.php:985
+msgid "Put back"
+msgstr ""
+
+#: src/classes/class-admin.php:985
+msgid "Old links redirecting"
+msgstr ""
+
+#: src/classes/class-admin.php:987
+msgid "Results"
+msgstr ""
+
+#. translators: 1: start, 2: end time
+#: src/classes/class-admin.php:990
+msgid "%1$s to %2$s"
+msgstr ""
+
+#: src/classes/class-admin.php:992
+msgid "Result"
+msgstr ""
+
+#. translators: 1: rows shown, 2: all rows
+#: src/classes/class-admin.php:1012
+msgid "Showing %1$s of %2$s."
+msgid_plural "Showing %1$s of %2$s."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: 1: rows shown, 2: all rows
+#: src/classes/class-admin.php:1012
+msgid "Show all"
+msgstr ""
+
+#. translators: %s: number of links
+#: src/classes/class-admin.php:1019
+#: src/classes/class-admin.php:1020
+msgid "Undo this run"
+msgstr ""
+
+#. translators: %s: number of links
+#: src/classes/class-admin.php:1019
+msgid "Puts back the %s old link and removes the redirect this run added."
+msgid_plural "Puts back the %s old links and removes the redirects this run added."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/classes/class-admin.php:1083
+#: src/classes/class-admin.php:1085
+msgid "Sorry, you are not allowed to do this."
+msgstr ""
+
+#: src/classes/class-admin.php:1245
+msgid "(deleted item)"
+msgstr ""
+
+#: src/classes/class-admin.php:1254
+msgid "editor save"
+msgstr ""
+
+#: src/classes/class-admin.php:1255
+msgid "fix run"
+msgstr ""
+
+#: src/classes/class-admin.php:1256
+msgid "bulk tool run"
+msgstr ""
+
+#: src/classes/class-admin.php:1257
+msgid "command line"
+msgstr ""
+
+#: src/classes/class-admin.php:1269
+msgid "All"
+msgstr ""
+
+#: src/classes/class-admin.php:1270
+msgid "Editor saves"
+msgstr ""
+
+#: src/classes/class-admin.php:1271
+msgid "Fix runs"
+msgstr ""
+
+#: src/classes/class-admin.php:1272
+msgid "Undone"
+msgstr ""
+
+#: src/classes/class-admin.php:1280
+msgid "Every link this plugin changed: when, how, and whether the old link still works."
+msgstr ""
+
+#: src/classes/class-admin.php:1282
+msgid "Changed links"
+msgstr ""
+
+#: src/classes/class-admin.php:1283
+msgid "Show"
+msgstr ""
+
+#: src/classes/class-admin.php:1291
+msgid "Search changes"
+msgstr ""
+
+#: src/classes/class-admin.php:1291
+msgid "Search titles or links"
+msgstr ""
+
+#: src/classes/class-admin.php:1294
+msgid "No changes match"
+msgstr ""
+
+#: src/classes/class-admin.php:1294
+msgid "Try another word or another tab."
+msgstr ""
+
+#: src/classes/class-admin.php:1296
+msgid "No links changed yet"
+msgstr ""
+
+#: src/classes/class-admin.php:1296
+msgid "New posts, pages and products get clean links when you save them. To clean links you already have, open Fix existing links."
+msgstr ""
+
+#: src/classes/class-admin.php:1301
+msgid "When"
+msgstr ""
+
+#: src/classes/class-admin.php:1301
+msgid "Old link status"
+msgstr ""
+
+#: src/classes/class-admin.php:1301
+msgid "Actions"
+msgstr ""
+
+#: src/classes/class-admin.php:1309
+msgid "Not forwarded: turned off in Settings"
+msgstr ""
+
+#. translators: %s: number of visits
+#: src/classes/class-admin.php:1312
+msgid "%s visit forwarded"
+msgid_plural "%s visits forwarded"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/classes/class-admin.php:1315
+msgid "Redirect deleted"
+msgstr ""
+
+#: src/classes/class-admin.php:1321
+msgid "Undo"
+msgstr ""
+
+#. translators: 1: rows shown, 2: all rows
+#: src/classes/class-admin.php:1327
+msgid "Showing %1$s of %2$s change"
+msgid_plural "Showing %1$s of %2$s changes"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/classes/class-admin.php:1336
+msgid "Show more"
+msgstr ""
+
+#: src/classes/class-admin.php:1378
+msgid "How links are written, what gets clean links, and who can use the tools."
+msgstr ""
+
+#: src/classes/class-admin.php:1386
+msgid "Write other letters in Latin letters"
+msgstr ""
+
+#: src/classes/class-admin.php:1386
+msgid "Весна becomes vesna, Καλοκαίρι becomes kalokairi. Letters are never dropped: a letter with no table stays as it is. Emoji and symbols are always removed."
+msgstr ""
+
+#. translators: %s: language
+#: src/classes/class-admin.php:1391
+msgid "%s (site language)"
+msgstr ""
+
+#. translators: %s: language
+#: src/classes/class-admin.php:1391
+msgid "General (site language)"
+msgstr ""
+
+#: src/classes/class-admin.php:1396
+msgid "Letter table"
+msgstr ""
+
+#: src/classes/class-admin.php:1396
+msgid "It decides how shared letters are written: и is i in Russian and y in Ukrainian, ü is u or ue in German."
+msgstr ""
+
+#: src/classes/class-admin.php:1397
+msgid "Your own letters"
+msgstr ""
+
+#: src/classes/class-admin.php:1397
+msgid "Optional. One per line, letter = Latin letters."
+msgstr ""
+
+#: src/classes/class-admin.php:1401
+msgid "What gets clean links"
+msgstr ""
+
+#: src/classes/class-admin.php:1403
+#: src/classes/class-fix.php:69
+msgid "Posts"
+msgstr ""
+
+#: src/classes/class-admin.php:1404
+#: src/classes/class-fix.php:70
+msgid "Pages"
+msgstr ""
+
+#: src/classes/class-admin.php:1405
+#: src/classes/class-fix.php:71
+msgid "Products"
+msgstr ""
+
+#: src/classes/class-admin.php:1406
+#: src/classes/class-fix.php:72
+msgid "Categories"
+msgstr ""
+
+#: src/classes/class-admin.php:1406
+msgid "Post and product categories"
+msgstr ""
+
+#: src/classes/class-admin.php:1407
+#: src/classes/class-fix.php:73
+msgid "Tags"
+msgstr ""
+
+#: src/classes/class-admin.php:1407
+msgid "Post and product tags"
+msgstr ""
+
+#: src/classes/class-admin.php:1417
+msgid "Applies when you save. Links you already have change only when you run Fix existing links. Product attributes are left alone."
+msgstr ""
+
+#: src/classes/class-admin.php:1421
+msgid "Keep old links working"
+msgstr ""
+
+#: src/classes/class-admin.php:1421
+msgid "When a link changes, visitors on the old one are sent to the new one. Pages, child pages, categories and tags included."
+msgstr ""
+
+#: src/classes/class-admin.php:1426
+msgid "Who can use the tools"
+msgstr ""
+
+#: src/classes/class-admin.php:1427
+msgid "Fix existing links, Recent changes and Settings"
+msgstr ""
+
+#: src/classes/class-admin.php:1427
+msgid "These change many links at once, so only admins see them."
+msgstr ""
+
+#: src/classes/class-admin.php:1427
+#: src/classes/class-admin.php:1461
+msgid "Admins only"
+msgstr ""
+
+#: src/classes/class-admin.php:1434
+#: src/classes/class-admin.php:1436
+msgid "WPFactory AI"
+msgstr ""
+
+#: src/classes/class-admin.php:1434
+msgid "Connected. Nothing is sent until someone presses an AI button. Only the title, its type and the link language are sent."
+msgstr ""
+
+#: src/classes/class-admin.php:1436
+msgid "Not connected. Connect to get 100 free credits a month. Nothing is sent until someone presses an AI button."
+msgstr ""
+
+#: src/classes/class-admin.php:1440
+msgid "Write AI links in"
+msgstr ""
+
+#: src/classes/class-admin.php:1441
+msgid "東京の天気 becomes tokyo-weather in English, or tokyo-no-tenki in the title's own language."
+msgstr ""
+
+#: src/classes/class-admin.php:1445
+msgid "English"
+msgstr ""
+
+#: src/classes/class-admin.php:1446
+msgid "The title's own language in Latin letters"
+msgstr ""
+
+#: src/classes/class-admin.php:1455
+msgid "Who can use AI links"
+msgstr ""
+
+#: src/classes/class-admin.php:1456
+msgid "Editors include shop managers."
+msgstr ""
+
+#: src/classes/class-admin.php:1460
+msgid "Admins and editors"
+msgstr ""
+
+#: src/classes/class-admin.php:1473
+msgid "More tools"
+msgstr ""
+
+#: src/classes/class-admin.php:1474
+msgid "Command line"
+msgstr ""
+
+#: src/classes/class-admin.php:1474
+msgid "The same preview, fix and undo with WP-CLI, for large sites."
+msgstr ""
+
+#: src/classes/class-admin.php:1475
+msgid "Slugs Manager"
+msgstr ""
+
+#: src/classes/class-admin.php:1475
+msgid "Our free plugin that deletes the old links WordPress keeps for posts and products."
+msgstr ""
+
+#: src/classes/class-admin.php:1475
+msgid "Get Slugs Manager"
+msgstr ""
+
+#: src/classes/class-admin.php:1476
+msgid "Deleting old links breaks them: visitors from shared links and search results get Page not found."
+msgstr ""
+
+#: src/classes/class-admin.php:1479
+msgid "When you delete the plugin"
+msgstr ""
+
+#: src/classes/class-admin.php:1480
+msgid "Delete redirect records too"
+msgstr ""
+
+#: src/classes/class-admin.php:1480
+msgid "Links always stay as they are. Off: old links keep their redirect records, ready if you install the plugin again."
+msgstr ""
+
+#: src/classes/class-admin.php:1482
+msgid "Save changes"
+msgstr ""
+
+#: src/classes/class-ai.php:117
+msgid "Connect your site to WPFactory AI to write links with AI. You get 100 free credits a month."
+msgstr ""
+
+#: src/classes/class-ai.php:118
+msgid "Ask a site admin to connect WPFactory AI credits."
+msgstr ""
+
+#: src/classes/class-ai.php:121
+msgid "You are out of AI credits. Buy credits to keep writing links with AI."
+msgstr ""
+
+#: src/classes/class-ai.php:122
+msgid "Ask a site admin to add AI credits."
+msgstr ""
+
+#: src/classes/class-ai.php:124
+msgid "AI could not write a link for this title. Nothing was charged."
+msgstr ""
+
+#: src/classes/class-ai.php:127
+msgid "Too many AI requests at once. Try again in a minute. Nothing was charged."
+msgstr ""
+
+#: src/classes/class-ai.php:129
+#: src/classes/class-editor.php:108
+msgid "Could not reach WPFactory AI. Nothing was charged. Try again."
+msgstr ""
+
+#. translators: %s: the AI library's own message
+#: src/classes/class-ai.php:132
+msgid "%s Nothing was charged."
+msgstr ""
+
+#: src/classes/class-ai.php:410
+#: src/classes/class-ai.php:459
+msgid "Sorry, you are not allowed to write links with AI."
+msgstr ""
+
+#: src/classes/class-ai.php:413
+msgid "Add a title first. AI writes the link from the title."
+msgstr ""
+
+#. translators: 1: link AI wrote, 2: what WordPress adds, for example "-2"
+#: src/classes/class-ai.php:441
+msgid "%1$s is taken, so this gets %2$s"
+msgstr ""
+
+#. translators: %s: number of links
+#: src/classes/class-cli.php:54
+msgid "%s link can be cleaned."
+msgid_plural "%s links can be cleaned."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/classes/class-cli.php:85
+msgid "Nothing to fix."
+msgstr ""
+
+#. translators: %s: number of links
+#: src/classes/class-cli.php:89
+msgid "Fix %s link? Its old link will redirect to the new one."
+msgid_plural "Fix %s links? Old links will redirect to the new ones."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: 1: links fixed, 2: links left as they were
+#: src/classes/class-cli.php:96
+msgid "%1$s fixed, %2$s left as they were."
+msgstr ""
+
+#: src/classes/class-cli.php:111
+msgid "Undo the last fix run?"
+msgstr ""
+
+#. translators: %s: number of links
+#: src/classes/class-cli.php:118
+msgid "%s link put back."
+msgid_plural "%s links put back."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/classes/class-core.php:442
+msgid "Cyrillic"
+msgstr ""
+
+#: src/classes/class-core.php:443
+#: src/classes/class-settings.php:139
+msgid "Greek"
+msgstr ""
+
+#: src/classes/class-core.php:444
+#: src/classes/class-settings.php:140
+msgid "Georgian"
+msgstr ""
+
+#: src/classes/class-core.php:445
+#: src/classes/class-settings.php:141
+msgid "Armenian"
+msgstr ""
+
+#: src/classes/class-core.php:507
+msgid "Remove Special Characters From Permalinks"
+msgstr ""
+
+#. translators: 1: alphabet name, for example Cyrillic, 2: a title in that alphabet, 3: the link it becomes
+#: src/classes/class-core.php:511
+msgid "Titles in %1$s can now become readable links: \"%2$s\" becomes %3$s. Your links stay as they are until an item is saved again, and old links keep working."
+msgstr ""
+
+#: src/classes/class-core.php:518
+msgid "Not now"
+msgstr ""
+
+#: src/classes/class-core.php:529
+msgid "Sorry, you are not allowed to change this setting."
+msgstr ""
+
+#: src/classes/class-core.php:583
+msgid "Pro Version"
+msgstr ""
+
+#: src/classes/class-editor.php:98
+msgid "Write with AI"
+msgstr ""
+
+#: src/classes/class-editor.php:99
+msgid "Write with AI (1 credit)"
+msgstr ""
+
+#: src/classes/class-editor.php:100
+msgid "1 credit"
+msgstr ""
+
+#: src/classes/class-editor.php:101
+msgid "Writing..."
+msgstr ""
+
+#: src/classes/class-editor.php:102
+msgid "This title has no Latin letters. AI can write a readable link."
+msgstr ""
+
+#: src/classes/class-editor.php:103
+msgid "This link is long. AI can write a shorter one."
+msgstr ""
+
+#: src/classes/class-editor.php:104
+msgid "Pick one, then save"
+msgstr ""
+
+#: src/classes/class-editor.php:105
+msgid "The old link will keep working and send visitors to the new one."
+msgstr ""
+
+#: src/classes/class-editor.php:106
+msgid "Link will be:"
+msgstr ""
+
+#: src/classes/class-editor.php:107
+msgid "Link"
+msgstr ""
+
+#: src/classes/class-editor.php:109
+msgid "Link filled in. Save to keep it."
+msgstr ""
+
+#. translators: %s: number of pages
+#: src/classes/class-fix.php:87
+msgid "%s page"
+msgid_plural "%s pages"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: number of products
+#: src/classes/class-fix.php:90
+msgid "%s product"
+msgid_plural "%s products"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: number of categories
+#: src/classes/class-fix.php:93
+msgid "%s category"
+msgid_plural "%s categories"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: number of tags
+#: src/classes/class-fix.php:96
+msgid "%s tag"
+msgid_plural "%s tags"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: number of posts
+#: src/classes/class-fix.php:99
+msgid "%s post"
+msgid_plural "%s posts"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: 1: item type, 2: parent title
+#: src/classes/class-fix.php:231
+msgid "%1$s, under %2$s"
+msgstr ""
+
+#: src/classes/class-fix.php:240
+msgid "(no title)"
+msgstr ""
+
+#: src/classes/class-fix.php:333
+#: src/classes/class-fix.php:334
+msgid "Japanese"
+msgstr ""
+
+#: src/classes/class-fix.php:335
+msgid "Chinese"
+msgstr ""
+
+#: src/classes/class-fix.php:336
+msgid "Korean"
+msgstr ""
+
+#: src/classes/class-fix.php:337
+msgid "Hebrew"
+msgstr ""
+
+#: src/classes/class-fix.php:338
+msgid "Arabic script"
+msgstr ""
+
+#: src/classes/class-fix.php:339
+msgid "Thai"
+msgstr ""
+
+#: src/classes/class-fix.php:340
+msgid "Hindi"
+msgstr ""
+
+#: src/classes/class-fix.php:403
+msgid "A run is already going. Wait for it to end, or stop it."
+msgstr ""
+
+#: src/classes/class-fix.php:422
+msgid "Tick at least one link to fix."
+msgstr ""
+
+#: src/classes/class-fix.php:456
+msgid "There is no finished run to undo."
+msgstr ""
+
+#. translators: 1: site name, 2: number of links
+#: src/classes/class-fix.php:646
+msgid "[%1$s] %2$s link fixed"
+msgid_plural "[%1$s] %2$s links fixed"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: 1: number of links, 2: site name, 3: link to the list
+#: src/classes/class-fix.php:648
+msgid "%1$s link was fixed on %2$s. Its old link forwards to the new one. See the list: %3$s"
+msgid_plural "%1$s links were fixed on %2$s. Old links forward to the new ones. See the list: %3$s"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/classes/class-fix.php:758
+#: src/classes/class-fix.php:801
+msgid "The old link is not known."
+msgstr ""
+
+#: src/classes/class-fix.php:762
+#: src/classes/class-fix.php:803
+msgid "The link changed again since. Undo the newer change first."
+msgstr ""
+
+#: src/classes/class-fix.php:765
+#: src/classes/class-fix.php:804
+msgid "Another item uses the old link now, so it cannot come back."
+msgstr ""
+
+#: src/classes/class-fix.php:796
+msgid "This change was already undone."
+msgstr ""
+
+#: src/classes/class-fix.php:808
+#: src/classes/class-fix.php:824
+msgid "This item no longer exists."
+msgstr ""
+
+#: src/classes/class-links.php:216
+msgid "This category or tag no longer exists."
+msgstr ""
+
+#. translators: %s: number of pages and categories
+#: src/classes/class-links.php:526
+msgid "%s page or category has an old link that forwards to its new link only while this plugin is active (child pages included). Deactivate anyway?"
+msgid_plural "%s pages and categories have old links that forward to their new links only while this plugin is active (child pages included). Deactivate anyway?"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/classes/class-settings.php:132
+msgid "Russian"
+msgstr ""
+
+#: src/classes/class-settings.php:133
+msgid "Ukrainian"
+msgstr ""
+
+#: src/classes/class-settings.php:134
+msgid "Belarusian"
+msgstr ""
+
+#: src/classes/class-settings.php:135
+msgid "Bulgarian"
+msgstr ""
+
+#: src/classes/class-settings.php:136
+msgid "Serbian"
+msgstr ""
+
+#: src/classes/class-settings.php:137
+msgid "Macedonian"
+msgstr ""
+
+#: src/classes/class-settings.php:138
+msgid "Kazakh"
+msgstr ""
+
+#: src/classes/class-settings.php:142
+msgid "German"
+msgstr ""
+
+#: src/classes/class-settings.php:143
+msgid "Vietnamese"
+msgstr ""
+
+#. Plugin Name of the plugin
+#: remove-special-characters-from-permalinks.php
+msgid "Remove Special Characters From Permalinks: Transliteration, Redirects & AI Slugs"
+msgstr ""
+
+#. Description of the plugin
+#: remove-special-characters-from-permalinks.php
+msgid "Removes special characters from permalinks."
+msgstr ""
+
+#. Author of the plugin
+#: remove-special-characters-from-permalinks.php
+msgid "WPFactory"
+msgstr ""
+

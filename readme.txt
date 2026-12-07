@@ -45,6 +45,12 @@ If you are interested in contributing - head over to the [Remove Special Charact
 
 == Screenshots ==
 
+== External services ==
+
+This plugin can use WPFactory AI (https://ai.wpfactory.com), a service by WPFactory, for its AI features, paid with WPFactory credits. Nothing is sent until a site administrator connects the site on the AI Credits screen with an email address and a 6-digit code sent to it. When connecting, the site address and that email address are sent. After that, the text of each AI request the plugin makes is sent when a user starts it; WPFactory AI passes it to Anthropic, its AI provider, to produce the answer. WPFactory AI keeps only numbers about each request (tokens, credits, time), never its content. Terms: https://wpfactory.com/terms-conditions/#wpfactory-ai Privacy: https://wpfactory.com/privacy-policy/#wpfactory-ai
+
+For links, the text of a request is the title, the content type and the language of each item, and the post or term ID to match the answer. Content, excerpts, authors, customer and order data are never sent. Nothing is sent when a post is saved: only when someone presses a "Write with AI" button.
+
 == Changelog ==
 
 = 1.1.2 - 29/09/2026 =
