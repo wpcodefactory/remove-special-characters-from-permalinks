@@ -24,14 +24,18 @@ if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 $trscfp_uninstall = function () {
 	global $wpdb;
 
-	// Both editions share the data: keep it while the other edition is still installed (active or not).
+	// Both editions share the data: keep it while the other edition is still installed (active or not). The plugin
+	// being deleted is the folder this file sits in (free, or Pro running its bundled copy). WP_UNINSTALL_PLUGIN is not
+	// used: when both editions are deleted together it keeps the first one's name. The file check skips a plugin that
+	// get_plugins() still lists from its cache after an earlier delete in the same request.
 	if ( ! function_exists( 'get_plugins' ) ) {
 		require_once ABSPATH . 'wp-admin/includes/plugin.php';
 	}
+	$self     = strtok( plugin_basename( __FILE__ ), '/' );
 	$editions = array( 'remove-special-characters-from-permalinks.php', 'remove-special-characters-from-permalinks-pro.php' );
 	foreach ( array_keys( get_plugins() ) as $plugin_file ) {
 		if (
-			WP_UNINSTALL_PLUGIN !== $plugin_file &&
+			dirname( $plugin_file ) !== $self &&
 			in_array( basename( $plugin_file ), $editions, true ) &&
 			file_exists( WP_PLUGIN_DIR . '/' . $plugin_file )
 		) {
