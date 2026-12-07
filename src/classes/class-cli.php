@@ -44,7 +44,7 @@ if ( ! class_exists( 'WPFactory\RSCFP\CLI' ) ) {
 				$items[] = array(
 					'item'    => $row['kind'] . ':' . $row['id'],
 					'type'    => $row['meta'],
-					'title'   => $row['title'],
+					'title'   => wp_specialchars_decode( $row['title'], ENT_QUOTES ),
 					'current' => $row['current'],
 					'new'     => '' !== $row['slug'] ? $row['prefix'] . rawurldecode( $row['slug'] ) . '/' : '',
 				);

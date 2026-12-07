@@ -216,6 +216,10 @@ if ( ! class_exists( 'WPFactory\RSCFP\Fix' ) ) {
 					break;
 				}
 			}
+			if ( $post->post_parent && is_post_type_hierarchical( $post->post_type ) && false !== strpos( $template, '%pagename%' ) ) {
+				// The link template leaves out the parent pages' part: add it, so a child page shows its whole link.
+				$prefix .= get_page_uri( $post->post_parent ) . '/';
+			}
 			$type   = get_post_type_object( $post->post_type );
 			$meta   = $type ? $type->labels->singular_name : $post->post_type;
 			$status = get_post_status_object( $post->post_status );
