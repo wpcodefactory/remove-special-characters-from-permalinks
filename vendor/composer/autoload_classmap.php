@@ -12,4 +12,8 @@ return array(
     'WPFactory\\RSCFP\\Links' => $baseDir . '/src/classes/class-links.php',
     'WPFactory\\RSCFP\\Notices' => $baseDir . '/src/classes/class-notices.php',
     'WPFactory\\RSCFP\\Transliteration' => $baseDir . '/src/classes/class-transliteration.php',
+    'WPFactory\\WPFactory_Admin_Menu\\Plugin_Icon' => $vendorDir . '/wpfactory/wpfactory-admin-menu/src/php/class-plugin-icon.php',
+    'WPFactory\\WPFactory_Admin_Menu\\Singleton' => $vendorDir . '/wpfactory/wpfactory-admin-menu/src/php/trait-singleton.php',
+    'WPFactory\\WPFactory_Admin_Menu\\WC_Settings_Menu_Item_Swapper' => $vendorDir . '/wpfactory/wpfactory-admin-menu/src/php/class-wc-settings-menu-item-swapper.php',
+    'WPFactory\\WPFactory_Admin_Menu\\WPFactory_Admin_Menu' => $vendorDir . '/wpfactory/wpfactory-admin-menu/src/php/class-wpfactory-admin-menu.php',
 );

@@ -11,16 +11,30 @@
   "license": "MIT",
   "config": {
     "preferred-install": "dist",
-    "optimize-autoloader": true
+    "optimize-autoloader": true,
+    "autoloader-suffix": "WPFactoryRSCFP",
+    "platform-check": false
   },
   "repositories": [
+    {
+      "name": "wpfactory-ai",
+      "type": "vcs",
+      "url": "https://github.com/wpcodefactory/wpfactory-ai"
+    },
+    {
+      "name": "wpfactory-admin-menu",
+      "type": "vcs",
+      "url": "https://github.com/wpcodefactory/wpfactory-admin-menu"
+    },
     {
       "type": "vcs",
       "url": "https://github.com/wpcodefactory/wpfactory-promoting-notice"
     }
   ],
   "require": {
-    "wpfactory/wpfactory-promoting-notice": "*"
+    "wpfactory/wpfactory-promoting-notice": "*",
+    "wpfactory/wpfactory-admin-menu": "*",
+    "wpfactory/wpfactory-ai": "^1.8"
   },
   "autoload": {
     "classmap": [

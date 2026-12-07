@@ -4,9 +4,10 @@
 
 namespace Composer\Autoload;
 
-class ComposerStaticInite0b1f26a8255bd941b33deb0719a274b
+class ComposerStaticInitWPFactoryRSCFP
 {
     public static $files = array (
+        'c9e94061304adc4c944e07a363eaeb28' => __DIR__ . '/..' . '/wpfactory/wpfactory-ai/wpfactory-ai.php',
         '20872bbaff0e3115cc7db5ab4a7d607e' => __DIR__ . '/..' . '/wpfactory/wpfactory-promoting-notice/src/php/functions.php',
     );
 
@@ -17,12 +18,16 @@ class ComposerStaticInite0b1f26a8255bd941b33deb0719a274b
         'WPFactory\\RSCFP\\Links' => __DIR__ . '/../..' . '/src/classes/class-links.php',
         'WPFactory\\RSCFP\\Notices' => __DIR__ . '/../..' . '/src/classes/class-notices.php',
         'WPFactory\\RSCFP\\Transliteration' => __DIR__ . '/../..' . '/src/classes/class-transliteration.php',
+        'WPFactory\\WPFactory_Admin_Menu\\Plugin_Icon' => __DIR__ . '/..' . '/wpfactory/wpfactory-admin-menu/src/php/class-plugin-icon.php',
+        'WPFactory\\WPFactory_Admin_Menu\\Singleton' => __DIR__ . '/..' . '/wpfactory/wpfactory-admin-menu/src/php/trait-singleton.php',
+        'WPFactory\\WPFactory_Admin_Menu\\WC_Settings_Menu_Item_Swapper' => __DIR__ . '/..' . '/wpfactory/wpfactory-admin-menu/src/php/class-wc-settings-menu-item-swapper.php',
+        'WPFactory\\WPFactory_Admin_Menu\\WPFactory_Admin_Menu' => __DIR__ . '/..' . '/wpfactory/wpfactory-admin-menu/src/php/class-wpfactory-admin-menu.php',
     );
 
     public static function getInitializer(ClassLoader $loader)
     {
         return \Closure::bind(function () use ($loader) {
-            $loader->classMap = ComposerStaticInite0b1f26a8255bd941b33deb0719a274b::$classMap;
+            $loader->classMap = ComposerStaticInitWPFactoryRSCFP::$classMap;
 
         }, null, ClassLoader::class);
     }

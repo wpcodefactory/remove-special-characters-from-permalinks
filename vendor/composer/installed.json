@@ -1,6 +1,90 @@
 {
     "packages": [
         {
+            "name": "wpfactory/wpfactory-admin-menu",
+            "version": "v1.1.4",
+            "version_normalized": "1.1.4.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/wpcodefactory/wpfactory-admin-menu.git",
+                "reference": "52aa90349253dce5a91837e004e62576f8684059"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/wpcodefactory/wpfactory-admin-menu/zipball/52aa90349253dce5a91837e004e62576f8684059",
+                "reference": "52aa90349253dce5a91837e004e62576f8684059",
+                "shasum": ""
+            },
+            "require-dev": {
+                "wp-cli/wp-cli-bundle": "*"
+            },
+            "time": "2026-10-14T20:54:53+00:00",
+            "type": "library",
+            "installation-source": "dist",
+            "autoload": {
+                "classmap": [
+                    "src/php/"
+                ]
+            },
+            "scripts": {
+                "wp": [
+                    "vendor/bin/wp"
+                ],
+                "wp-create-pot": [
+                    "wp i18n make-pot src/php ./langs/wpfactory-admin-menu.pot --domain=wpfactory-admin-menu"
+                ],
+                "wp-update-po": [
+                    "wp i18n update-po ./langs/wpfactory-admin-menu.pot"
+                ],
+                "wp-make-mo": [
+                    "wp i18n make-mo ./langs/"
+                ],
+                "translate": [
+                    "@composer run wp-create-pot",
+                    "@composer run wp-update-po",
+                    "@composer run wp-make-mo"
+                ]
+            },
+            "support": {
+                "source": "https://github.com/wpcodefactory/wpfactory-admin-menu/tree/v1.1.4",
+                "issues": "https://github.com/wpcodefactory/wpfactory-admin-menu/issues"
+            },
+            "install-path": "../wpfactory/wpfactory-admin-menu"
+        },
+        {
+            "name": "wpfactory/wpfactory-ai",
+            "version": "1.8.0",
+            "version_normalized": "1.8.0.0",
+            "source": {
+                "type": "git",
+                "url": "git@github.com:wpcodefactory/wpfactory-ai.git",
+                "reference": "d31d3ed264f9ba95c06e52c7c5bf506b5e8a0e1e"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/wpcodefactory/wpfactory-ai/zipball/d31d3ed264f9ba95c06e52c7c5bf506b5e8a0e1e",
+                "reference": "d31d3ed264f9ba95c06e52c7c5bf506b5e8a0e1e",
+                "shasum": ""
+            },
+            "require": {
+                "php": ">=7.4"
+            },
+            "time": "2026-11-26T07:08:34+00:00",
+            "type": "library",
+            "installation-source": "dist",
+            "autoload": {
+                "files": [
+                    "wpfactory-ai.php"
+                ]
+            },
+            "license": [
+                "GPL-2.0-or-later"
+            ],
+            "description": "WPFactory AI for WordPress plugins: connect a site with an email code, call AI with WPFactory credits, balance, refunds and usage. The newest bundled copy loads.",
+            "homepage": "https://ai.wpfactory.com",
+            "install-path": "../wpfactory/wpfactory-ai"
+        },
+        {
             "name": "wpfactory/wpfactory-promoting-notice",
             "version": "v1.0.6",
             "version_normalized": "1.0.6.0",
