@@ -671,6 +671,10 @@ if ( ! class_exists( 'WPFactory\RSCFP\Fix' ) ) {
 				'to'    => '',
 			);
 			$slug = sanitize_title( wp_unslash( (string) $item['slug'] ) );
+			// A link typed on the preview is cleaned like the one the plugin proposes.
+			if ( '' !== $slug && Core::instance()->has_special_characters( $slug ) ) {
+				$slug = Core::instance()->clean_slug( $slug );
+			}
 			if ( 'term' === $item['kind'] ) {
 				$term = get_term( (int) $item['id'], $item['sub'] );
 				if ( ! $term instanceof \WP_Term || 0 === strpos( $term->taxonomy, 'pa_' ) ) {
