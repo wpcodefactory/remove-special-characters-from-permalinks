@@ -285,7 +285,7 @@ if ( ! class_exists( 'WPFactory\RSCFP\Fix' ) ) {
 		 * @return bool Whether a link the cleaner keeps is listed anyway, because AI can make it readable.
 		 */
 		private function ai_only( $clean ) {
-			return $this->with_ai && '' !== $clean && (bool) preg_match( '/[^ -]/', rawurldecode( $clean ) );
+			return $this->with_ai && '' !== $clean && (bool) preg_match( '/[^\x00-\x7f]/', rawurldecode( $clean ) );
 		}
 
 		/**
