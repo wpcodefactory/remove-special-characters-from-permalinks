@@ -88,7 +88,12 @@ if ( ! class_exists( 'WPFactory\RSCFP\Core' ) ) {
 		public function init() {
 			$this->set_admin();
 			$this->handle_localization();
-			$this->set_wp_admin_notices();
+			Settings::init();
+			Fix::instance()->init();
+			Ai::instance()->init();
+			if ( is_admin() ) {
+				Admin::instance()->init();
+			}
 			add_filter( 'wp_insert_post_data', array( $this, 'insert_post_data' ), 10, 3 );
 			add_action( 'transition_post_status', array( $this, 'clean_on_scheduled_publish' ), 10, 3 );
 			add_filter( 'wp_insert_term_data', array( $this, 'insert_term_data' ), 10, 3 );
@@ -188,12 +193,13 @@ if ( ! class_exists( 'WPFactory\RSCFP\Core' ) ) {
 		 */
 		public function clean_slug( $slug ) {
 			$decoded = urldecode( (string) $slug );
+			$accents = (string) Settings::accents_locale();
 			if ( ! $this->transliterate_on() ) {
-				$clean = remove_accents( $decoded );
+				$clean = remove_accents( $decoded, $accents );
 				$clean = preg_replace( '/[^a-zA-Z0-9\-\_.]/', '', $clean );
 				return sanitize_title_with_dashes( $clean );
 			}
-			$clean = remove_accents( Transliteration::transliterate( $decoded ) );
+			$clean = remove_accents( Transliteration::transliterate( $decoded ), $accents );
 			// Emoji parts that count as marks: variation selectors, the keycap and joiners.
 			$clean = preg_replace( '/[\x{FE00}-\x{FE0F}\x{20E3}\x{200C}\x{200D}\x{E0100}-\x{E01EF}]/u', '', $clean );
 			$clean = preg_replace( '/[^\p{L}\p{M}\p{Nd}\-_.]/u', '', $clean );
@@ -220,6 +226,7 @@ if ( ! class_exists( 'WPFactory\RSCFP\Core' ) ) {
 				'revision' === $data['post_type']
 				|| in_array( $data['post_status'], array( 'draft', 'pending', 'auto-draft', 'future' ), true )
 				|| ! $this->has_special_characters( $data['post_name'] )
+				|| ! Settings::cleans_post_type( $data['post_type'] )
 			) {
 				return $data;
 			}
@@ -278,7 +285,7 @@ if ( ! class_exists( 'WPFactory\RSCFP\Core' ) ) {
 		 */
 		public function clean_on_scheduled_publish( $new_status, $old_status, $post ) {
 			global $wpdb;
-			if ( 'publish' !== $new_status || 'future' !== $old_status || ! $post instanceof \WP_Post || ! $this->has_special_characters( $post->post_name ) ) {
+			if ( 'publish' !== $new_status || 'future' !== $old_status || ! $post instanceof \WP_Post || ! $this->has_special_characters( $post->post_name ) || ! Settings::cleans_post_type( $post->post_type ) ) {
 				return;
 			}
 			$new_post_name = $this->clean_slug( $post->post_name );
@@ -306,7 +313,7 @@ if ( ! class_exists( 'WPFactory\RSCFP\Core' ) ) {
 		 * @return array
 		 */
 		public function insert_term_data( $data, $taxonomy, $args ) {
-			if ( empty( $data['slug'] ) || 0 === strpos( $taxonomy, 'pa_' ) || ! is_taxonomy_viewable( $taxonomy ) || ! $this->has_special_characters( $data['slug'] ) ) {
+			if ( empty( $data['slug'] ) || 0 === strpos( $taxonomy, 'pa_' ) || ! is_taxonomy_viewable( $taxonomy ) || ! $this->has_special_characters( $data['slug'] ) || ! Settings::cleans_taxonomy( $taxonomy ) ) {
 				return $data;
 			}
 			/**
@@ -382,7 +389,7 @@ if ( ! class_exists( 'WPFactory\RSCFP\Core' ) ) {
 		 * @return array
 		 */
 		public function sample_permalink( $permalink, $post_id, $title, $name, $post ) {
-			if ( ! is_array( $permalink ) || empty( $permalink[1] ) || ! $post instanceof \WP_Post || ! $this->has_special_characters( $permalink[1] ) ) {
+			if ( ! is_array( $permalink ) || empty( $permalink[1] ) || ! $post instanceof \WP_Post || ! $this->has_special_characters( $permalink[1] ) || ! Settings::cleans_post_type( $post->post_type ) ) {
 				return $permalink;
 			}
 			$clean = $this->clean_slug( $permalink[1] );
@@ -441,7 +448,7 @@ if ( ! class_exists( 'WPFactory\RSCFP\Core' ) ) {
 		 */
 		public function transliteration_notice() {
 			$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
-			if ( ! $screen || 'plugins' !== $screen->id || ! current_user_can( 'manage_options' ) ) {
+			if ( ! $screen || ( 'plugins' !== $screen->id && ! Admin::is_screen() ) || ! current_user_can( 'manage_options' ) ) {
 				return;
 			}
 			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Display only, after the nonce-checked redirect.
@@ -496,19 +503,12 @@ if ( ! class_exists( 'WPFactory\RSCFP\Core' ) ) {
 			check_admin_referer( 'trscfp_transliteration' );
 			$choice = isset( $_GET['choice'] ) && 'on' === $_GET['choice'] ? 'on' : 'off';
 			$this->set_transliteration( $choice );
-			wp_safe_redirect( add_query_arg( 'trscfp_transliteration', $choice, admin_url( 'plugins.php' ) ) );
+			$back = wp_get_referer();
+			$back = $back && false !== strpos( $back, 'page=' . Admin::SLUG ) ? $back : admin_url( 'plugins.php' );
+			wp_safe_redirect( add_query_arg( 'trscfp_transliteration', $choice, $back ) );
 			exit;
 		}
 
-		/**
-		 * Sets admin
-		 * @version 1.0.3
-		 * @since 1.0.3
-		 */
-		private function set_wp_admin_notices() {
-			$notices = new Notices();
-			$notices->init();
-		}
 
 		/**
 		 * Sets admin
@@ -549,8 +549,11 @@ if ( ! class_exists( 'WPFactory\RSCFP\Core' ) ) {
 		 */
 		public function add_action_links( $links ) {
 			$mylinks = array(
-				'<a target="_blank" href="https://wpfactory.com/item/remove-special-characters-from-permalinks-wordpress-plugin/">' . __( 'Pro Version', 'remove-special-characters-from-permalinks' ) . '</a>',
+				'<a href="' . esc_url( Admin::url() ) . '">' . esc_html__( 'Settings', 'remove-special-characters-from-permalinks' ) . '</a>',
 			);
+			if ( ! Admin::is_pro() ) {
+				$mylinks[] = '<a target="_blank" href="https://wpfactory.com/item/remove-special-characters-from-permalinks-wordpress-plugin/">' . esc_html__( 'Pro Version', 'remove-special-characters-from-permalinks' ) . '</a>';
+			}
 			return array_merge( $mylinks, $links );
 		}
 

@@ -42,6 +42,13 @@ if ( ! class_exists( 'WPFactory\RSCFP\Links' ) ) {
 		private $pending = array();
 
 		/**
+		 * Id of the last record added, 0 when the last call added none.
+		 *
+		 * @var int
+		 */
+		public $last_id = 0;
+
+		/**
 		 * Records that led to the redirect being sent (their visits are counted).
 		 *
 		 * @var array
@@ -236,6 +243,7 @@ if ( ! class_exists( 'WPFactory\RSCFP\Links' ) ) {
 		 */
 		public function add( $type, $id, $subtype, $old_path, $new_path, $source ) {
 			global $wpdb;
+			$this->last_id = 0;
 			$old = self::normalize( $old_path );
 			$new = self::normalize( $new_path );
 			if ( '' === $old || $old === $new || 0 === strpos( $old, '%3fp%3d' ) ) {
@@ -258,7 +266,8 @@ if ( ! class_exists( 'WPFactory\RSCFP\Links' ) ) {
 					'status'         => 'active',
 				)
 			);
-			return (int) $wpdb->insert_id;
+			$this->last_id = (int) $wpdb->insert_id;
+			return $this->last_id;
 		}
 
 		/**
@@ -271,7 +280,7 @@ if ( ! class_exists( 'WPFactory\RSCFP\Links' ) ) {
 		 */
 		public function redirect_old_link() {
 			global $wp, $wpdb;
-			if ( ! is_404() || empty( $wp->request ) ) {
+			if ( ! is_404() || empty( $wp->request ) || ! Settings::on( 'keep_old_links' ) ) {
 				return;
 			}
 			$request = trim( (string) $wp->request, '/' );
@@ -478,6 +487,18 @@ if ( ! class_exists( 'WPFactory\RSCFP\Links' ) ) {
 		 *
 		 * @return int
 		 */
+		/**
+		 * @return int Old links this plugin forwards (records still active).
+		 */
+		public function count_active() {
+			global $wpdb;
+			if ( self::DB_VERSION !== get_option( 'trscfp_db_version' ) ) {
+				return 0;
+			}
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Own table, plugin screen only.
+			return (int) $wpdb->get_var( 'SELECT COUNT(*) FROM ' . self::table() . " WHERE status = 'active'" );
+		}
+
 		public function count_forwarded_only_here() {
 			global $wpdb;
 			$types = array_values( get_post_types( array( 'hierarchical' => true ) ) );
