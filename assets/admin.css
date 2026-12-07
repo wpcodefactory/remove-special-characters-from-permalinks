@@ -125,7 +125,7 @@ body.rsc-screen #wpfooter{position:static}
 .rsc-app .seg button.on{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(23,21,9,.14)}
 
 /* Underline tabs */
-.rsc-app .tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);overflow-x:auto;padding:0 var(--s5)}
+.rsc-app .tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);overflow-x:auto;overflow-y:hidden;padding:0 var(--s5)}
 .rsc-app .tabs button{font:600 14px var(--font);background:none;border:0;color:var(--muted);padding:12px 10px;border-bottom:2px solid transparent;margin-bottom:-1px;cursor:pointer;white-space:nowrap}
 .rsc-app .tabs button.on{color:var(--ink);border-bottom-color:var(--ink)}
 
@@ -316,3 +316,4 @@ body.rsc-screen #wpfooter{position:static}
   .rsc-app .stat-num{font-size:34px}
 }
 @media (prefers-reduced-motion:reduce){.rsc-app *{transition:none!important}}
+.rsc-app form.rsc-inline{display:inline}
