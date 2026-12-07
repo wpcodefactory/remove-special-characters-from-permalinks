@@ -479,15 +479,6 @@ if ( ! class_exists( 'WPFactory\RSCFP\Links' ) ) {
 		}
 
 		/**
-		 * How many pages and terms have old links that only this plugin forwards (WordPress itself forwards posts and
-		 * products).
-		 *
-		 * @version 2.0.0
-		 * @since   2.0.0
-		 *
-		 * @return int
-		 */
-		/**
 		 * @return int Old links this plugin forwards (records still active).
 		 */
 		public function count_active() {

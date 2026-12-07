@@ -190,10 +190,19 @@ if ( ! class_exists( 'WPFactory\RSCFP\Fix' ) ) {
 		 * @return array|null
 		 */
 		private function post_row( $post, $core ) {
-			if ( ! $post instanceof \WP_Post || ! $core->has_special_characters( $post->post_name ) ) {
+			if ( ! $post instanceof \WP_Post || ! $core->has_special_characters( $post->post_name ) || Core::left_alone( 'post', $post->ID ) ) {
 				return null;
 			}
-			$clean = $core->clean_slug( $post->post_name );
+			/**
+			 * Filters the link Fix existing links suggests for an item.
+			 *
+			 * @since 2.0.0
+			 *
+			 * @param string            $clean Cleaned link part, empty when nothing readable is left.
+			 * @param string            $kind  post or term.
+			 * @param \WP_Post|\WP_Term $item  The item.
+			 */
+			$clean = (string) apply_filters( 'trscfp_fix_link', $core->clean_slug( $post->post_name ), 'post', $post );
 			if ( $clean === $post->post_name && ! $this->ai_only( $clean ) ) {
 				return null;
 			}
@@ -242,10 +251,10 @@ if ( ! class_exists( 'WPFactory\RSCFP\Fix' ) ) {
 		 * @return array|null
 		 */
 		private function term_row( $term, $core ) {
-			if ( ! $term instanceof \WP_Term || ! $core->has_special_characters( $term->slug ) ) {
+			if ( ! $term instanceof \WP_Term || ! $core->has_special_characters( $term->slug ) || Core::left_alone( 'term', $term->term_id ) ) {
 				return null;
 			}
-			$clean = $core->clean_slug( $term->slug );
+			$clean = (string) apply_filters( 'trscfp_fix_link', $core->clean_slug( $term->slug ), 'term', $term );
 			if ( $clean === $term->slug && ! $this->ai_only( $clean ) ) {
 				return null;
 			}

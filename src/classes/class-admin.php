@@ -1302,6 +1302,8 @@ if ( ! class_exists( 'WPFactory\RSCFP\Admin' ) ) {
 						/* translators: %s: number of visits */
 						echo '<div class="t-meta">' . esc_html( sprintf( _n( '%s visit forwarded', '%s visits forwarded', (int) $row->hits, 'remove-special-characters-from-permalinks' ), number_format_i18n( (int) $row->hits ) ) ) . '</div>';
 					}
+				} elseif ( 'removed' === $row->status ) {
+					echo self::chip( __( 'Redirect deleted', 'remove-special-characters-from-permalinks' ), 'warn' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in chip().
 				} else {
 					echo self::chip( __( 'Undone: the old link is back', 'remove-special-characters-from-permalinks' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in chip().
 				}

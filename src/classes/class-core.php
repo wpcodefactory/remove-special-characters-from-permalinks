@@ -207,6 +207,30 @@ if ( ! class_exists( 'WPFactory\RSCFP\Core' ) ) {
 		}
 
 		/**
+		 * Whether an item keeps its link as it is: never cleaned on save or listed in Fix existing links.
+		 *
+		 * @version 2.0.0
+		 * @since   2.0.0
+		 *
+		 * @param string $kind post or term.
+		 * @param int    $id   Item ID.
+		 *
+		 * @return bool
+		 */
+		public static function left_alone( $kind, $id ) {
+			/**
+			 * Filters whether an item keeps its link as it is.
+			 *
+			 * @since 2.0.0
+			 *
+			 * @param bool   $alone False.
+			 * @param string $kind  post or term.
+			 * @param int    $id    Item ID.
+			 */
+			return (bool) apply_filters( 'trscfp_leave_alone', false, $kind, (int) $id );
+		}
+
+		/**
 		 * Cleans the link when an item is saved: new items too (importers, REST, WooCommerce), drafts and scheduled posts
 		 * only once they are published. The old link is recorded only for items that were published, so their visitors
 		 * can be sent on.
@@ -231,6 +255,9 @@ if ( ! class_exists( 'WPFactory\RSCFP\Core' ) ) {
 				return $data;
 			}
 			if ( ! $post_id && ! $this->clean_new_items_of( $data['post_type'] ) ) {
+				return $data;
+			}
+			if ( $post_id && self::left_alone( 'post', $post_id ) ) {
 				return $data;
 			}
 			if ( $post_id && 'publish' === get_post_status( $post_id ) && is_post_type_viewable( $data['post_type'] ) ) {
@@ -285,7 +312,7 @@ if ( ! class_exists( 'WPFactory\RSCFP\Core' ) ) {
 		 */
 		public function clean_on_scheduled_publish( $new_status, $old_status, $post ) {
 			global $wpdb;
-			if ( 'publish' !== $new_status || 'future' !== $old_status || ! $post instanceof \WP_Post || ! $this->has_special_characters( $post->post_name ) || ! Settings::cleans_post_type( $post->post_type ) ) {
+			if ( 'publish' !== $new_status || 'future' !== $old_status || ! $post instanceof \WP_Post || ! $this->has_special_characters( $post->post_name ) || ! Settings::cleans_post_type( $post->post_type ) || self::left_alone( 'post', $post->ID ) ) {
 				return;
 			}
 			$new_post_name = $this->clean_slug( $post->post_name );
@@ -389,7 +416,7 @@ if ( ! class_exists( 'WPFactory\RSCFP\Core' ) ) {
 		 * @return array
 		 */
 		public function sample_permalink( $permalink, $post_id, $title, $name, $post ) {
-			if ( ! is_array( $permalink ) || empty( $permalink[1] ) || ! $post instanceof \WP_Post || ! $this->has_special_characters( $permalink[1] ) || ! Settings::cleans_post_type( $post->post_type ) ) {
+			if ( ! is_array( $permalink ) || empty( $permalink[1] ) || ! $post instanceof \WP_Post || ! $this->has_special_characters( $permalink[1] ) || ! Settings::cleans_post_type( $post->post_type ) || self::left_alone( 'post', $post->ID ) ) {
 				return $permalink;
 			}
 			$clean = $this->clean_slug( $permalink[1] );
