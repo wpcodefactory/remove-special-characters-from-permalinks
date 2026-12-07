@@ -25,14 +25,9 @@
       "name": "wpfactory-admin-menu",
       "type": "vcs",
       "url": "https://github.com/wpcodefactory/wpfactory-admin-menu"
-    },
-    {
-      "type": "vcs",
-      "url": "https://github.com/wpcodefactory/wpfactory-promoting-notice"
     }
   ],
   "require": {
-    "wpfactory/wpfactory-promoting-notice": "*",
     "wpfactory/wpfactory-admin-menu": "*",
     "wpfactory/wpfactory-ai": "^1.8"
   },

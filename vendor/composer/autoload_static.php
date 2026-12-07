@@ -8,12 +8,10 @@ class ComposerStaticInitWPFactoryRSCFP
 {
     public static $files = array (
         'c9e94061304adc4c944e07a363eaeb28' => __DIR__ . '/..' . '/wpfactory/wpfactory-ai/wpfactory-ai.php',
-        '20872bbaff0e3115cc7db5ab4a7d607e' => __DIR__ . '/..' . '/wpfactory/wpfactory-promoting-notice/src/php/functions.php',
     );
 
     public static $classMap = array (
         'Composer\\InstalledVersions' => __DIR__ . '/..' . '/composer/InstalledVersions.php',
-        'WPFactory\\Promoting_Notice\\Core' => __DIR__ . '/..' . '/wpfactory/wpfactory-promoting-notice/src/php/class-core.php',
         'WPFactory\\RSCFP\\Admin' => __DIR__ . '/../..' . '/src/classes/class-admin.php',
         'WPFactory\\RSCFP\\Ai' => __DIR__ . '/../..' . '/src/classes/class-ai.php',
         'WPFactory\\RSCFP\\CLI' => __DIR__ . '/../..' . '/src/classes/class-cli.php',

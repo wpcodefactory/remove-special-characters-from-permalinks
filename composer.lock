@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "36d75135176d282d2fd504de231735e9",
+    "content-hash": "300f28aacc7b1c16a93121e9423c796c",
     "packages": [
         {
             "name": "wpfactory/wpfactory-admin-menu",
@@ -83,35 +83,6 @@
             "description": "WPFactory AI for WordPress plugins: connect a site with an email code, call AI with WPFactory credits, balance, refunds and usage. The newest bundled copy loads.",
             "homepage": "https://ai.wpfactory.com",
             "time": "2026-11-26T07:08:34+00:00"
-        },
-        {
-            "name": "wpfactory/wpfactory-promoting-notice",
-            "version": "v1.0.6",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/wpcodefactory/wpfactory-promoting-notice.git",
-                "reference": "9b0dc91c32662ce9040b36a4b40827454e806856"
-            },
-            "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/wpcodefactory/wpfactory-promoting-notice/zipball/9b0dc91c32662ce9040b36a4b40827454e806856",
-                "reference": "9b0dc91c32662ce9040b36a4b40827454e806856",
-                "shasum": ""
-            },
-            "type": "library",
-            "autoload": {
-                "classmap": [
-                    "src/php/"
-                ],
-                "files": [
-                    "src/php/functions.php"
-                ]
-            },
-            "support": {
-                "source": "https://github.com/wpcodefactory/wpfactory-promoting-notice/tree/v1.0.6",
-                "issues": "https://github.com/wpcodefactory/wpfactory-promoting-notice/issues"
-            },
-            "time": "2023-03-09T14:03:49+00:00"
         }
     ],
     "packages-dev": [],

@@ -7,7 +7,6 @@ $baseDir = dirname($vendorDir);
 
 return array(
     'Composer\\InstalledVersions' => $vendorDir . '/composer/InstalledVersions.php',
-    'WPFactory\\Promoting_Notice\\Core' => $vendorDir . '/wpfactory/wpfactory-promoting-notice/src/php/class-core.php',
     'WPFactory\\RSCFP\\Admin' => $baseDir . '/src/classes/class-admin.php',
     'WPFactory\\RSCFP\\Ai' => $baseDir . '/src/classes/class-ai.php',
     'WPFactory\\RSCFP\\CLI' => $baseDir . '/src/classes/class-cli.php',

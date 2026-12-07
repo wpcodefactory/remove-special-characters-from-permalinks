@@ -83,40 +83,8 @@
             "description": "WPFactory AI for WordPress plugins: connect a site with an email code, call AI with WPFactory credits, balance, refunds and usage. The newest bundled copy loads.",
             "homepage": "https://ai.wpfactory.com",
             "install-path": "../wpfactory/wpfactory-ai"
-        },
-        {
-            "name": "wpfactory/wpfactory-promoting-notice",
-            "version": "v1.0.6",
-            "version_normalized": "1.0.6.0",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/wpcodefactory/wpfactory-promoting-notice.git",
-                "reference": "9b0dc91c32662ce9040b36a4b40827454e806856"
-            },
-            "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/wpcodefactory/wpfactory-promoting-notice/zipball/9b0dc91c32662ce9040b36a4b40827454e806856",
-                "reference": "9b0dc91c32662ce9040b36a4b40827454e806856",
-                "shasum": ""
-            },
-            "time": "2023-03-09T14:03:49+00:00",
-            "type": "library",
-            "installation-source": "dist",
-            "autoload": {
-                "classmap": [
-                    "src/php/"
-                ],
-                "files": [
-                    "src/php/functions.php"
-                ]
-            },
-            "support": {
-                "source": "https://github.com/wpcodefactory/wpfactory-promoting-notice/tree/v1.0.6",
-                "issues": "https://github.com/wpcodefactory/wpfactory-promoting-notice/issues"
-            },
-            "install-path": "../wpfactory/wpfactory-promoting-notice"
         }
     ],
-    "dev": true,
+    "dev": false,
     "dev-package-names": []
 }
