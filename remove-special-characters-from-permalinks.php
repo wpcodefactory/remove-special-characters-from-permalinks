@@ -1,6 +1,6 @@
 <?php
 /**
- * Plugin Name: Remove Special Characters From Permalinks
+ * Plugin Name: Remove Special Characters From Permalinks: Transliteration, Redirects & AI Slugs
  * Plugin URI: https://wordpress.org/plugins/remove-special-characters-from-permalinks/
  * Description: Removes special characters from permalinks.
  * Version: 1.1.2

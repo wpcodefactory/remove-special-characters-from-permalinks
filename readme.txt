@@ -1,4 +1,4 @@
-=== Remove Special Characters From Permalinks ===
+=== Remove Special Characters From Permalinks: Transliteration, Redirects & AI Slugs ===
 Contributors: wpcodefactory, omardabbas, karzin, anbinder, kousikmukherjeeli
 Tags: remove, special, characters, permalink
 Stable tag: 1.1.2
