@@ -624,7 +624,7 @@ if ( ! class_exists( 'WPFactory\RSCFP\Fix' ) ) {
 					continue;
 				}
 				$run['results'][ $n ]['new'] = $now;
-				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery -- Our own table.
+				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Our own table.
 				$wpdb->update( Links::table(), array( 'new_path' => Links::normalize( $now ) ), array( 'id' => (int) $result['link'] ) );
 			}
 			return $run;
@@ -794,7 +794,7 @@ if ( ! class_exists( 'WPFactory\RSCFP\Fix' ) ) {
 		public function undo_link( $link_id ) {
 			global $wpdb;
 			$table = Links::table();
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Own table.
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Own table.
 			$row = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$table} WHERE id = %d", (int) $link_id ) );
 			if ( ! $row || 'active' !== $row->status ) {
 				return new \WP_Error( 'trscfp_not_active', __( 'This change was already undone.', 'remove-special-characters-from-permalinks' ) );

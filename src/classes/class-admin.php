@@ -887,6 +887,7 @@ if ( ! class_exists( 'WPFactory\RSCFP\Admin' ) ) {
 			);
 			$pct = $total ? (int) floor( $done * 100 / $total ) : 0;
 			echo '<noscript><meta http-equiv="refresh" content="10"></noscript>';
+			/* translators: 1: links done so far, 2: links in the run */
 			echo '<div class="stack" id="rsc-run" data-status="' . esc_attr( $run['status'] ) . '" data-one="' . esc_attr( $undo ? _n( '%1$s of %2$s link undone', '%1$s of %2$s links undone', 1, 'remove-special-characters-from-permalinks' ) : _n( '%1$s of %2$s link fixed', '%1$s of %2$s links fixed', 1, 'remove-special-characters-from-permalinks' ) ) . '" data-many="' . esc_attr( $undo ? _n( '%1$s of %2$s link undone', '%1$s of %2$s links undone', 2, 'remove-special-characters-from-permalinks' ) : _n( '%1$s of %2$s link fixed', '%1$s of %2$s links fixed', 2, 'remove-special-characters-from-permalinks' ) ) . '">';
 			echo '<section class="card" aria-labelledby="rsc-run-h"><div class="card-body"><div class="progress-line"><h2 class="card-title" id="rsc-run-h">';
 			echo esc_html(
@@ -1229,7 +1230,7 @@ if ( ! class_exists( 'WPFactory\RSCFP\Admin' ) ) {
 				array_push( $args, $like, $like, $title, $title );
 			}
 			$from = "FROM {$table} l LEFT JOIN {$wpdb->posts} p ON (l.object_type = 'post' AND p.ID = l.object_id) LEFT JOIN {$wpdb->terms} t ON (l.object_type = 'term' AND t.term_id = l.object_id) WHERE " . implode( ' AND ', $where );
-			// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- Own table; the conditions are fixed strings and placeholders.
+			// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Own table; the conditions are fixed strings and placeholders.
 			$total = (int) $wpdb->get_var( $args ? $wpdb->prepare( "SELECT COUNT(*) {$from}", $args ) : "SELECT COUNT(*) {$from}" );
 			$rows  = $wpdb->get_results( $wpdb->prepare( "SELECT l.*, p.post_title, t.name AS term_name {$from} ORDER BY l.id DESC LIMIT %d", array_merge( $args, array( (int) $limit ) ) ) );
 			// phpcs:enable
