@@ -595,9 +595,7 @@ if ( ! class_exists( 'WPFactory\RSCFP\Admin' ) ) {
 				$lines = array(
 					__( 'Link rules: most words, words to leave out, replacements and exceptions, per content type', 'remove-special-characters-from-permalinks' ),
 					__( 'Redirect manager with visit counts, chain and loop checks, CSV import and export', 'remove-special-characters-from-permalinks' ),
-					__( 'Weekly health scan with an email report', 'remove-special-characters-from-permalinks' ),
-					__( 'WooCommerce attribute links, such as colors and sizes', 'remove-special-characters-from-permalinks' ),
-					__( 'WPML and Polylang: the right letter table for each language', 'remove-special-characters-from-permalinks' ),
+					__( 'Health scan on a schedule with an email report', 'remove-special-characters-from-permalinks' ),
 				);
 				foreach ( $lines as $line ) {
 					echo '<li>' . esc_html( $line ) . '</li>';
@@ -1398,7 +1396,7 @@ if ( ! class_exists( 'WPFactory\RSCFP\Admin' ) ) {
 			}
 			$select .= '</select>';
 			$this->setting( 'rsc-tbl-h', __( 'Letter table', 'remove-special-characters-from-permalinks' ), __( 'It decides how shared letters are written: и is i in Russian and y in Ukrainian, ü is u or ue in German.', 'remove-special-characters-from-permalinks' ), $select );
-			$this->setting( 'rsc-own-h', __( 'Your own letters', 'remove-special-characters-from-permalinks' ), __( 'Optional. One per line, letter = Latin letters.', 'remove-special-characters-from-permalinks' ), '<textarea id="rsc-own" name="own_letters" class="input-mono" rows="3" placeholder="ё = yo&#10;щ = sch" aria-labelledby="rsc-own-h">' . esc_textarea( Settings::get( 'own_letters' ) ) . '</textarea>' );
+			$this->setting( 'rsc-own-h', __( 'Your own letters', 'remove-special-characters-from-permalinks' ), __( 'Optional. One per line, letter = Latin letters, for example ж = zh. Not for accented letters such as ä: WordPress writes those itself.', 'remove-special-characters-from-permalinks' ), '<textarea id="rsc-own" name="own_letters" class="input-mono" rows="3" placeholder="ё = yo&#10;щ = sch" aria-labelledby="rsc-own-h">' . esc_textarea( Settings::get( 'own_letters' ) ) . '</textarea>' );
 			echo '</section>';
 
 			// What gets clean links.
