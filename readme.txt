@@ -84,12 +84,12 @@ Yes: [Remove Special Characters From Permalinks on GitHub](https://github.com/wp
 
 == Screenshots ==
 
-1. Overview: what gets clean links, and a title to try.
-2. Fix existing links: a preview of every new link before anything changes.
-3. A fix run in progress, with stop.
+1. Overview: how many links can be cleaned, a title to try, AI links and recent changes.
+2. Fix existing links: every new link in a preview, ready to change, before anything is saved.
+3. A finished fix run: old links redirect, and the whole run can be put back.
 4. Recent changes: every changed link and whether its old link still works.
-5. Settings: letters, content types, old link redirects, who can use the tools, AI links.
-6. Write with AI in the block editor.
+5. Settings: letters, your own letters and what gets clean links.
+6. Write with AI in the block editor, for a title with no Latin letters.
 
 == External services ==
 
