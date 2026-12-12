@@ -3,7 +3,7 @@
  * Plugin Name: Remove Special Characters From Permalinks: Transliteration, Redirects & AI Slugs
  * Plugin URI: https://wordpress.org/plugins/remove-special-characters-from-permalinks/
  * Description: Turn titles in any language into clean, readable links, keep old links working with redirects, and write links with AI.
- * Version: 1.1.2
+ * Version: 2.0.0
  * Requires at least: 5.3
  * Requires PHP: 7.4
  * Author: WPFactory

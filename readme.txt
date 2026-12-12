@@ -1,9 +1,9 @@
 === Remove Special Characters From Permalinks: Transliteration, Redirects & AI Slugs ===
 Contributors: wpcodefactory, omardabbas, karzin, anbinder, kousikmukherjeeli
 Tags: permalink, slug, transliteration, redirect, cyrillic
-Stable tag: 1.1.2
+Stable tag: 2.0.0
 Requires at least: 5.3
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
 License: GNU General Public License v3.0
 License URI: http://www.gnu.org/licenses/gpl-3.0.html
@@ -99,7 +99,7 @@ For links, the text of a request is the title, the content type and the language
 
 == Changelog ==
 
-= 2.0.0 - 11/12/2026 =
+= 2.0.0 - 12/12/2026 =
 * New - One plugin screen under WPFactory > Remove Special Characters: Overview, Fix existing links, Recent changes and Settings.
 * New - Fix existing links: a preview of every new link, change any of them, fix in batches, stop at any time, put one link or a whole run back.
 * New - Letters from other alphabets written in Latin letters: Cyrillic (a table for Russian, Ukrainian, Belarusian, Bulgarian, Serbian, Macedonian and Kazakh), Greek, Georgian and Armenian. On for new sites; sites that had the plugin keep their links as before until they turn it on.
@@ -116,7 +116,7 @@ For links, the text of a request is the title, the content type and the language
 * Fix - Activating the free plugin next to Pro no longer causes an error.
 * Fix - Scheduled posts no longer record their temporary `?p=` address as an old link.
 * Dev - Requires WordPress 5.3 and PHP 7.4.
-* Dev - Tested up to: 7.1.
+* Dev - Tested up to: 7.2.
 
 = 1.1.2 - 29/09/2026 =
 * Dev - Code refactoring (PHPCS fixes).
