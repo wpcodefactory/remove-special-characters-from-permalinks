@@ -2,7 +2,7 @@
 Contributors: wpcodefactory, omardabbas, karzin, anbinder, kousikmukherjeeli
 Tags: permalink, slug, transliteration, redirect, cyrillic
 Stable tag: 1.1.2
-Requires at least: 4.4
+Requires at least: 5.3
 Tested up to: 7.1
 Requires PHP: 7.4
 License: GNU General Public License v3.0
@@ -115,7 +115,7 @@ For links, the text of a request is the title, the content type and the language
 * Fix - A cleaned link no longer takes the link of another item: it gets its own, such as `cafe-2`.
 * Fix - Activating the free plugin next to Pro no longer causes an error.
 * Fix - Scheduled posts no longer record their temporary `?p=` address as an old link.
-* Dev - Requires PHP 7.4.
+* Dev - Requires WordPress 5.3 and PHP 7.4.
 * Dev - Tested up to: 7.1.
 
 = 1.1.2 - 29/09/2026 =
@@ -169,7 +169,7 @@ For links, the text of a request is the title, the content type and the language
 == Upgrade Notice ==
 
 = 2.0.0 =
-A new plugin screen, letters from other alphabets in Latin letters, redirects for old links and AI links. Your links and settings are kept. Requires PHP 7.4.
+A new plugin screen, letters from other alphabets in Latin letters, redirects for old links and AI links. Your links and settings are kept. Requires WordPress 5.3 and PHP 7.4.
 
 = 1.0.0 =
 * Initial Release.
