@@ -1,7 +1,7 @@
 === Remove Special Characters From Permalinks: Transliteration, Redirects & AI Slugs ===
 Contributors: wpcodefactory, omardabbas, karzin, anbinder, kousikmukherjeeli
 Tags: permalink, slug, transliteration, redirect, cyrillic
-Stable tag: 2.0.0
+Stable tag: 2.0.1
 Requires at least: 5.3
 Tested up to: 7.2
 Requires PHP: 7.4
@@ -98,6 +98,9 @@ This plugin can use WPFactory AI (https://ai.wpfactory.com), a service by WPFact
 For links, the text of a request is the title, the content type and the language of each item, and the post or term ID to match the answer. Content, excerpts, authors, customer and order data are never sent. Nothing is sent when a post is saved: only when someone presses a "Write with AI" button.
 
 == Changelog ==
+
+= 2.0.1 - 20/12/2026 =
+* Tweak - Admin - Free: Pro link rules, the health scan and emails show as disabled fields on Settings with a "You will need Pro" note.
 
 = 2.0.0 - 12/12/2026 =
 * New - One plugin screen under WPFactory > Remove Special Characters: Overview, Fix existing links, Recent changes and Settings.
