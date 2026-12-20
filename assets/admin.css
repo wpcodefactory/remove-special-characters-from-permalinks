@@ -341,3 +341,6 @@ body.rsc-screen #wpfooter{position:static}
 }
 @media (prefers-reduced-motion:reduce){.rsc-app *{transition:none!important}}
 .rsc-app form.rsc-inline{display:inline}
+.rsc-app .pro-preview .ctl{opacity:.55}
+.rsc-app .pro-preview .ctl *{cursor:not-allowed}
+.rsc-app .pro-note a{font-weight:700}

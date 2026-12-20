@@ -589,7 +589,7 @@ if ( ! class_exists( 'WPFactory\RSCFP\Admin' ) ) {
 			}
 			echo '</section>';
 
-			// What Pro adds: plain text and one link, never locked controls.
+			// What Pro adds: plain text and one link. The Pro settings show as locked previews on Settings.
 			if ( ! self::is_pro() ) {
 				echo '<section class="card" aria-labelledby="rsc-pro-h"><div class="card-head"><h2 class="card-title" id="rsc-pro-h">' . esc_html__( 'Pro adds', 'remove-special-characters-from-permalinks' ) . '</h2></div><ul class="plain-list small">';
 				$lines = array(
@@ -1356,6 +1356,68 @@ if ( ! class_exists( 'WPFactory\RSCFP\Admin' ) ) {
 		}
 
 		/**
+		 * A Pro setting shown in free as a locked preview: a disabled control with no name, so nothing is posted or
+		 * saved, and a linked "You will need" note. Prints nothing while Pro runs; Pro shows its own working fields.
+		 *
+		 * @since   2.0.1
+		 * @version 2.0.1
+		 *
+		 * @param string $id    Id of the title.
+		 * @param string $title Title.
+		 * @param string $help  Help line.
+		 * @param string $ctl   Disabled control HTML, built without a name attribute.
+		 * @param string $class More classes.
+		 */
+		private function pro_setting( $id, $title, $help, $ctl, $class = '' ) {
+			if ( self::is_pro() ) {
+				return;
+			}
+			$link = '<a href="https://wpfactory.com/item/remove-special-characters-from-permalinks-wordpress-plugin/" target="_blank" rel="noopener">' . esc_html__( 'Remove Special Characters From Permalinks Pro', 'remove-special-characters-from-permalinks' ) . '</a>';
+			/* translators: %s: Pro plugin name, linked */
+			$note = sprintf( esc_html__( 'You will need %s.', 'remove-special-characters-from-permalinks' ), $link );
+			echo '<div class="setting pro-preview ' . esc_attr( $class ) . '"><div><p class="row-title" id="' . esc_attr( $id ) . '">' . esc_html( $title ) . '</p>' . ( '' !== $help ? '<p class="row-meta">' . esc_html( $help ) . '</p>' : '' ) . '<p class="row-meta pro-note">' . $note . '</p></div><div class="ctl">' . $ctl . '</div></div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Control and note built from escaped parts.
+		}
+
+		/**
+		 * The Pro settings as locked previews, after the free sections. Nothing here has a name or a save key.
+		 *
+		 * @since   2.0.1
+		 * @version 2.0.1
+		 */
+		private function pro_previews() {
+			if ( self::is_pro() ) {
+				return;
+			}
+			$off = ' disabled aria-disabled="true"';
+
+			// Link rules.
+			echo '<section class="card" aria-labelledby="rsc-set-pro-rules"><div class="section-label" id="rsc-set-pro-rules">' . esc_html__( 'Link rules', 'remove-special-characters-from-permalinks' ) . '</div>';
+			$this->pro_setting( 'rsc-pro-words', __( 'Most words in a link', 'remove-special-characters-from-permalinks' ), __( 'Words after the limit are left out; numbers and model names are kept first.', 'remove-special-characters-from-permalinks' ), '<input type="number" class="input input-num" value="0" aria-labelledby="rsc-pro-words"' . $off . '>' );
+			$this->pro_setting( 'rsc-pro-chars', __( 'Most characters', 'remove-special-characters-from-permalinks' ), __( 'Links longer than this are cut at a whole word.', 'remove-special-characters-from-permalinks' ), '<input type="number" class="input input-num" value="0" aria-labelledby="rsc-pro-chars"' . $off . '>' );
+			$this->pro_setting( 'rsc-pro-stop', __( 'Leave these words out', 'remove-special-characters-from-permalinks' ), __( 'Comma separated, for example a, the, and, of.', 'remove-special-characters-from-permalinks' ), '<textarea rows="2" aria-labelledby="rsc-pro-stop" placeholder="' . esc_attr__( 'a, an, the, and, of, for, with, in, on', 'remove-special-characters-from-permalinks' ) . '"' . $off . '></textarea>', 'full' );
+			$this->pro_setting( 'rsc-pro-rep', __( 'Replacements', 'remove-special-characters-from-permalinks' ), __( 'Write a word your own way, like Häagen-Dazs as haagen-dazs.', 'remove-special-characters-from-permalinks' ), '<button type="button" class="btn btn-secondary btn-sm"' . $off . '>' . esc_html__( 'Add replacement', 'remove-special-characters-from-permalinks' ) . '</button>' );
+			$this->pro_setting( 'rsc-pro-alone', __( 'Items left alone', 'remove-special-characters-from-permalinks' ), __( 'Posts, pages or terms whose links never change.', 'remove-special-characters-from-permalinks' ), '<input type="text" class="input" aria-labelledby="rsc-pro-alone" placeholder="' . esc_attr( self::site_prefix() . 'contact/' ) . '"' . $off . '>' );
+			$this->pro_setting( 'rsc-pro-type', __( 'Rules per content type', 'remove-special-characters-from-permalinks' ), __( 'A different word limit and word list for posts, pages, products and terms.', 'remove-special-characters-from-permalinks' ), '<button type="button" class="btn btn-secondary btn-sm"' . $off . '>' . esc_html__( 'Set per type', 'remove-special-characters-from-permalinks' ) . '</button>' );
+			echo '</section>';
+
+			// Health scan.
+			echo '<section class="card" aria-labelledby="rsc-set-pro-scan"><div class="section-label" id="rsc-set-pro-scan">' . esc_html__( 'Health scan', 'remove-special-characters-from-permalinks' ) . '</div>';
+			$seg = '<div class="seg" role="radiogroup" aria-labelledby="rsc-pro-scan" aria-disabled="true">';
+			foreach ( array( __( 'Off', 'remove-special-characters-from-permalinks' ), __( 'Weekly', 'remove-special-characters-from-permalinks' ), __( 'Monthly', 'remove-special-characters-from-permalinks' ) ) as $i => $label ) {
+				$seg .= '<label' . ( 0 === $i ? ' class="on"' : '' ) . '><input type="radio"' . checked( 0, $i, false ) . $off . '>' . esc_html( $label ) . '</label>';
+			}
+			$seg .= '</div>';
+			$this->pro_setting( 'rsc-pro-scan', __( 'Scan all links', 'remove-special-characters-from-permalinks' ), __( 'Checks every link on a schedule: links that still need cleaning, links that need AI and broken old links. It never changes a link.', 'remove-special-characters-from-permalinks' ), $seg, 'wide' );
+			$this->pro_setting( 'rsc-pro-scan-mail', __( 'Email the report to', 'remove-special-characters-from-permalinks' ), __( 'Only when something needs attention.', 'remove-special-characters-from-permalinks' ), '<input type="email" class="input" aria-labelledby="rsc-pro-scan-mail" placeholder="' . esc_attr( get_option( 'admin_email' ) ) . '"' . $off . '>' );
+			echo '</section>';
+
+			// Emails.
+			echo '<section class="card" aria-labelledby="rsc-set-pro-mail"><div class="section-label" id="rsc-set-pro-mail">' . esc_html__( 'Emails', 'remove-special-characters-from-permalinks' ) . '</div>';
+			$this->pro_setting( 'rsc-pro-mail', __( 'Send fix run summaries to', 'remove-special-characters-from-permalinks' ), __( 'Pick another address than the site admin email.', 'remove-special-characters-from-permalinks' ), '<input type="email" class="input" aria-labelledby="rsc-pro-mail" placeholder="' . esc_attr( get_option( 'admin_email' ) ) . '"' . $off . '>' );
+			echo '</section>';
+		}
+
+		/**
 		 * Segmented control made of real radio buttons.
 		 *
 		 * @param string $name     Field name.
@@ -1422,6 +1484,7 @@ if ( ! class_exists( 'WPFactory\RSCFP\Admin' ) ) {
 			echo '<section class="card" aria-labelledby="rsc-set-old"><div class="section-label" id="rsc-set-old">' . esc_html__( 'Old links', 'remove-special-characters-from-permalinks' ) . '</div>';
 			$this->setting( 'rsc-keep-h', __( 'Keep old links working', 'remove-special-characters-from-permalinks' ), __( 'When a link changes, visitors on the old one are sent to the new one. Pages, child pages, categories and tags included.', 'remove-special-characters-from-permalinks' ), self::toggle( 'keep_old_links', Settings::on( 'keep_old_links' ), 'rsc-keep-h' ), 'is-switch' );
 			do_action( 'trscfp_admin_settings_old_links' );
+			$this->pro_setting( 'rsc-pro-redir', __( 'Redirect manager', 'remove-special-characters-from-permalinks' ), __( 'Every redirect with its visit count, redirects added by hand, chain and loop checks, CSV import and export.', 'remove-special-characters-from-permalinks' ), '<button type="button" class="btn btn-secondary btn-sm" disabled aria-disabled="true">' . esc_html__( 'Open redirects', 'remove-special-characters-from-permalinks' ) . '</button>' );
 			echo '</section>';
 
 			// Who can use the tools.
@@ -1470,6 +1533,7 @@ if ( ! class_exists( 'WPFactory\RSCFP\Admin' ) ) {
 			}
 
 			do_action( 'trscfp_admin_settings_sections' );
+			$this->pro_previews();
 
 			// More tools.
 			echo '<section class="card" aria-labelledby="rsc-set-more"><div class="section-label" id="rsc-set-more">' . esc_html__( 'More tools', 'remove-special-characters-from-permalinks' ) . '</div>';
