@@ -368,6 +368,14 @@
 		} );
 	}
 	stackTables();
+
+	/* Phones: the tabs row scrolls sideways; bring the open tab into view. */
+	var tabs = app.querySelector( '.rsc-header__tabs' );
+	var open = tabs && tabs.querySelector( '[aria-current="page"]' );
+	if ( open && tabs.scrollWidth > tabs.clientWidth ) {
+		tabs.scrollLeft = open.offsetLeft - ( tabs.clientWidth - open.offsetWidth ) / 2;
+	}
+
 	if ( window.MutationObserver ) {
 		new MutationObserver( function ( list ) {
 			for ( var i = 0; i < list.length; i++ ) {
