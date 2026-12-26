@@ -7,7 +7,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-26T14:50:48+00:00\n"
+"POT-Creation-Date: 2026-12-26T19:36:20+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "X-Domain: remove-special-characters-from-permalinks\n"
@@ -1357,7 +1357,7 @@ msgid "Too many AI requests at once. Try again in a minute. Nothing was charged.
 msgstr ""
 
 #: src/classes/class-ai.php:129
-#: src/classes/class-editor.php:108
+#: src/classes/class-editor.php:109
 msgid "Could not reach WPFactory AI. Nothing was charged. Try again."
 msgstr ""
 
@@ -1475,26 +1475,30 @@ msgid "This title has no Latin letters. AI can write a readable link."
 msgstr ""
 
 #: src/classes/class-editor.php:103
-msgid "This link is long. AI can write a shorter one."
+msgid "This link has special characters. AI can write a readable one."
 msgstr ""
 
 #: src/classes/class-editor.php:104
-msgid "Pick one, then save"
+msgid "This link is long. AI can write a shorter one."
 msgstr ""
 
 #: src/classes/class-editor.php:105
-msgid "The old link will keep working and send visitors to the new one."
+msgid "Pick one, then save"
 msgstr ""
 
 #: src/classes/class-editor.php:106
-msgid "Link will be:"
+msgid "The old link will keep working and send visitors to the new one."
 msgstr ""
 
 #: src/classes/class-editor.php:107
+msgid "Link will be:"
+msgstr ""
+
+#: src/classes/class-editor.php:108
 msgid "Link"
 msgstr ""
 
-#: src/classes/class-editor.php:109
+#: src/classes/class-editor.php:110
 msgid "Link filled in. Save to keep it."
 msgstr ""
 
