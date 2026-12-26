@@ -24,13 +24,22 @@
 		}
 	}
 
-	/* "nonlatin" when the link is empty or keeps letters outside a to z, "long" over 60 characters, else "". */
-	function need( slug ) {
+	/* What the hint says: "nonlatin" when the title has no Latin letters and its link shows it, "special" when only the
+	   link has other letters or symbols (an old link with emoji), "long" over 60 characters, else "". */
+	function need( slug, title ) {
 		var shown = decode( slug );
-		if ( '' === shown || /[^\x00-\x7f]/.test( shown ) ) {
-			return 'nonlatin';
+		var latin = /[a-z\u00c0-\u024f]/i.test( title || '' );
+		if ( '' === shown ) {
+			return ! latin && /[^\x00-\x7f]/.test( title || '' ) ? 'nonlatin' : '';
+		}
+		if ( /[^\x00-\x7f]/.test( shown ) ) {
+			return latin || ! title ? 'special' : 'nonlatin';
 		}
 		return shown.length > 60 ? 'long' : '';
+	}
+
+	function hintFor( needs ) {
+		return { nonlatin: w.hint, special: w.hintLink, long: w.hintLong }[ needs ] || '';
 	}
 
 	function ask( fields ) {
@@ -78,7 +87,7 @@
 		var pill = pillState[ 0 ];
 
 		var slug = post.parts ? post.parts.postName || '' : '';
-		var needs = post.parts ? need( slug ) : '';
+		var needs = post.parts ? need( slug, post.title ) : '';
 
 		/* Open the panel once on this browser the first time a link needs AI; after that the owner's choice stays. */
 		wp.element.useEffect( function () {
@@ -123,7 +132,7 @@
 			el( 'div', { className: 'lp-link', key: 'link' }, prefix, el( 'b', null, decode( slug ) ), post.parts.suffix || '' )
 		];
 		if ( needs && ! view.options ) {
-			kids.push( el( 'div', { className: 'ai-hint', key: 'hint' }, 'long' === needs ? w.hintLong : w.hint ) );
+			kids.push( el( 'div', { className: 'ai-hint', key: 'hint' }, hintFor( needs ) ) );
 		}
 		kids.push( el( 'div', { key: 'btn' }, el( 'button', {
 			type: 'button',

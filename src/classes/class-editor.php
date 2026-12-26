@@ -100,6 +100,7 @@ if ( ! class_exists( 'WPFactory\RSCFP\Editor' ) ) {
 					'cost'      => __( '1 credit', 'remove-special-characters-from-permalinks' ),
 					'writing'   => __( 'Writing...', 'remove-special-characters-from-permalinks' ),
 					'hint'      => __( 'This title has no Latin letters. AI can write a readable link.', 'remove-special-characters-from-permalinks' ),
+					'hintLink'  => __( 'This link has special characters. AI can write a readable one.', 'remove-special-characters-from-permalinks' ),
 					'hintLong'  => __( 'This link is long. AI can write a shorter one.', 'remove-special-characters-from-permalinks' ),
 					'pick'      => __( 'Pick one, then save', 'remove-special-characters-from-permalinks' ),
 					'oldLink'   => __( 'The old link will keep working and send visitors to the new one.', 'remove-special-characters-from-permalinks' ),

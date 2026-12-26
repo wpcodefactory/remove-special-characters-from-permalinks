@@ -18,12 +18,22 @@
 		}
 	}
 
-	function need( slug ) {
+	/* What the hint says: "nonlatin" when the title has no Latin letters and its link shows it, "special" when only the
+	   link has other letters or symbols (an old link with emoji), "long" over 60 characters, else "". */
+	function need( slug, title ) {
 		var shown = decode( slug );
-		if ( '' === shown || /[^\x00-\x7f]/.test( shown ) ) {
-			return 'nonlatin';
+		var latin = /[a-z\u00c0-\u024f]/i.test( title || '' );
+		if ( '' === shown ) {
+			return ! latin && /[^\x00-\x7f]/.test( title || '' ) ? 'nonlatin' : '';
+		}
+		if ( /[^\x00-\x7f]/.test( shown ) ) {
+			return latin || ! title ? 'special' : 'nonlatin';
 		}
 		return shown.length > 60 ? 'long' : '';
+	}
+
+	function hintFor( needs ) {
+		return { nonlatin: w.hint, special: w.hintLink, long: w.hintLong }[ needs ] || '';
 	}
 
 	function make( tag, className, text ) {
@@ -78,9 +88,9 @@
 		box.setAttribute( 'aria-live', 'polite' );
 
 		function refresh() {
-			var needs = need( ctx.current() );
+			var needs = need( ctx.current(), ctx.title() );
 			btn.className = 'btn btn-xs ' + ( needs ? 'btn-primary' : 'btn-secondary' );
-			hint.textContent = needs ? ( 'long' === needs ? w.hintLong : w.hint ) : '';
+			hint.textContent = hintFor( needs );
 			hint.hidden = ! needs || list.childNodes.length > 0;
 		}
 		refresh();
@@ -195,8 +205,12 @@
 			input.dispatchEvent( new Event( 'change', { bubbles: true } ) );
 		};
 		build( box, ctx );
-		input.addEventListener( 'input', function () {
-			box.refresh();
+		[ input, ctx.titleField ].forEach( function ( field ) {
+			if ( field ) {
+				field.addEventListener( 'input', function () {
+					box.refresh();
+				} );
+			}
 		} );
 	}
 
@@ -208,6 +222,7 @@
 		var status = value( 'select[name="_status"]', row );
 		under( row.querySelector( 'input[name="post_name"]' ), {
 			published: 'publish' === status,
+			titleField: row.querySelector( 'input[name="post_title"]' ),
 			title: function () {
 				return value( 'input[name="post_title"]', row );
 			},
@@ -224,6 +239,7 @@
 		}
 		under( row.querySelector( 'input[name="slug"]' ), {
 			published: true,
+			titleField: row.querySelector( 'input[name="name"]' ),
 			title: function () {
 				return value( 'input[name="name"]', row );
 			},
@@ -238,6 +254,7 @@
 		if ( add ) {
 			under( add, {
 				published: false,
+				titleField: document.getElementById( 'tag-name' ),
 				title: function () {
 					return value( '#tag-name' );
 				},
@@ -250,6 +267,7 @@
 		if ( edit ) {
 			under( edit, {
 				published: true,
+				titleField: document.getElementById( 'name' ),
 				title: function () {
 					return value( '#name' );
 				},
