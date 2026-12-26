@@ -54,7 +54,7 @@ body.rsc-screen #wpfooter{position:static}
 
 /* Page */
 .rsc-app .page{max-width:1320px;padding:20px 20px 0}
-.rsc-app[data-view="settings"] .page,.rsc-app[data-view="rules"] .page{max-width:1040px}
+.rsc-app[data-view="settings"] .page,.rsc-app[data-view="rules"] .page{max-width:1000px}
 .rsc-app .page-head{display:flex;justify-content:space-between;align-items:flex-end;gap:var(--s4);margin-bottom:20px;flex-wrap:wrap}
 .rsc-app .page-head > div:first-child{min-width:0;flex:1 1 420px}
 .rsc-app .eyebrow{display:none}
