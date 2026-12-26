@@ -1376,22 +1376,32 @@ if ( ! class_exists( 'WPFactory\RSCFP\Admin' ) ) {
 
 		/**
 		 * A Pro setting shown in free as a locked preview: a disabled control with no name, so nothing is posted or
-		 * saved. Its card carries the Pro badge. Prints nothing while Pro runs; Pro shows its own working fields.
+		 * saved. The badge is on the card when all of it is Pro, else next to the title. Prints nothing while Pro runs;
+		 * Pro shows its own working fields.
 		 *
 		 * @since   2.0.1
-		 * @version 2.0.1
+		 * @version 2.0.2
 		 *
 		 * @param string $id    Id of the title.
 		 * @param string $title Title.
 		 * @param string $help  Help line.
 		 * @param string $ctl   Disabled control HTML, built without a name attribute.
 		 * @param string $class More classes.
+		 * @param bool   $badge Show the Pro badge next to the title: for a Pro row in a free card.
 		 */
-		private function pro_setting( $id, $title, $help, $ctl, $class = '' ) {
+		private function pro_setting( $id, $title, $help, $ctl, $class = '', $badge = false ) {
 			if ( self::is_pro() ) {
 				return;
 			}
-			echo '<div class="setting pro-preview ' . esc_attr( $class ) . '"><div><p class="row-title" id="' . esc_attr( $id ) . '">' . esc_html( $title ) . '</p>' . ( '' !== $help ? '<p class="row-meta">' . esc_html( $help ) . '</p>' : '' ) . '</div><div class="ctl">' . $ctl . '</div></div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Control built from escaped parts.
+			echo '<div class="setting pro-preview ' . esc_attr( $class ) . '"><div><p class="row-title"><span id="' . esc_attr( $id ) . '">' . esc_html( $title ) . '</span>' . ( $badge ? ' ' . self::pro_badge() : '' ) . '</p>' . ( '' !== $help ? '<p class="row-meta">' . esc_html( $help ) . '</p>' : '' ) . '</div><div class="ctl">' . $ctl . '</div></div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Control built from escaped parts.
+		}
+
+		/**
+		 * @since 2.0.2
+		 * @return string Linked Pro badge.
+		 */
+		private static function pro_badge() {
+			return '<a class="pro-badge" href="https://wpfactory.com/item/remove-special-characters-from-permalinks-wordpress-plugin/" target="_blank" rel="noopener">' . esc_html_x( 'Pro', 'badge on a Pro option', 'remove-special-characters-from-permalinks' ) . '</a>';
 		}
 
 		/**
@@ -1404,7 +1414,7 @@ if ( ! class_exists( 'WPFactory\RSCFP\Admin' ) ) {
 		 */
 		private static function pro_section_open( $id, $title ) {
 			$url = 'https://wpfactory.com/item/remove-special-characters-from-permalinks-wordpress-plugin/';
-			echo '<section class="card is-pro" aria-labelledby="' . esc_attr( $id ) . '"><div class="section-label"><span id="' . esc_attr( $id ) . '">' . esc_html( $title ) . '</span> <a class="pro-badge" href="' . esc_url( $url ) . '" target="_blank" rel="noopener">' . esc_html_x( 'Pro', 'badge on a Pro option', 'remove-special-characters-from-permalinks' ) . '</a>';
+			echo '<section class="card is-pro" aria-labelledby="' . esc_attr( $id ) . '"><div class="section-label"><span id="' . esc_attr( $id ) . '">' . esc_html( $title ) . '</span> ' . self::pro_badge(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in pro_badge().
 			echo '<a class="btn btn-primary btn-sm pro-button" href="' . esc_url( $url ) . '" target="_blank" rel="noopener">' . esc_html__( 'Unlock with Pro', 'remove-special-characters-from-permalinks' ) . '</a></div>';
 		}
 
@@ -1514,7 +1524,7 @@ if ( ! class_exists( 'WPFactory\RSCFP\Admin' ) ) {
 			echo '<section class="card" aria-labelledby="rsc-set-old"><div class="section-label" id="rsc-set-old">' . esc_html__( 'Old links', 'remove-special-characters-from-permalinks' ) . '</div>';
 			$this->setting( 'rsc-keep-h', __( 'Keep old links working', 'remove-special-characters-from-permalinks' ), __( 'When a link changes, visitors on the old one are sent to the new one. Pages, child pages, categories and tags included.', 'remove-special-characters-from-permalinks' ), self::toggle( 'keep_old_links', Settings::on( 'keep_old_links' ), 'rsc-keep-h' ), 'is-switch' );
 			do_action( 'trscfp_admin_settings_old_links' );
-			$this->pro_setting( 'rsc-pro-redir', __( 'Redirect manager', 'remove-special-characters-from-permalinks' ), __( 'Every redirect with its visit count, redirects added by hand, chain and loop checks, CSV import and export.', 'remove-special-characters-from-permalinks' ), '<button type="button" class="btn btn-secondary btn-sm" disabled aria-disabled="true">' . esc_html__( 'Open redirects', 'remove-special-characters-from-permalinks' ) . '</button>' );
+			$this->pro_setting( 'rsc-pro-redir', __( 'Redirect manager', 'remove-special-characters-from-permalinks' ), __( 'Every redirect with its visit count, redirects added by hand, chain and loop checks, CSV import and export.', 'remove-special-characters-from-permalinks' ), '<button type="button" class="btn btn-secondary btn-sm" disabled aria-disabled="true">' . esc_html__( 'Open redirects', 'remove-special-characters-from-permalinks' ) . '</button>', '', true );
 			echo '</section>';
 
 			// Who can use the tools.
