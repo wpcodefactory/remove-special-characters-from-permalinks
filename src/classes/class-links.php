@@ -42,6 +42,20 @@ if ( ! class_exists( 'WPFactory\RSCFP\Links' ) ) {
 		private $pending = array();
 
 		/**
+		 * Links of categories and tags being saved, by term ID: slug and old link.
+		 *
+		 * @var array
+		 */
+		private $pending_terms = array();
+
+		/**
+		 * Whether change_term_slug() is saving: it adds its own record.
+		 *
+		 * @var bool
+		 */
+		private $own_change = false;
+
+		/**
 		 * Id of the last record added, 0 when the last call added none.
 		 *
 		 * @var int
@@ -79,7 +93,11 @@ if ( ! class_exists( 'WPFactory\RSCFP\Links' ) ) {
 		 */
 		public function init() {
 			add_action( 'init', array( $this, 'maybe_install' ), 1 );
+			add_action( 'pre_post_update', array( $this, 'remember_post_change' ), 10, 2 );
 			add_action( 'post_updated', array( $this, 'record_post_change' ), 10, 3 );
+			add_action( 'edit_terms', array( $this, 'remember_term_change' ), 10, 2 );
+			add_action( 'edited_term', array( $this, 'record_term_change' ), 10, 3 );
+			add_filter( 'old_slug_redirect_post_id', array( $this, 'skip_deleted_redirect' ) );
 			add_action( 'template_redirect', array( $this, 'redirect_old_link' ), 11 );
 			add_action( 'admin_footer-plugins.php', array( $this, 'deactivation_warning' ) );
 		}
@@ -178,7 +196,27 @@ if ( ! class_exists( 'WPFactory\RSCFP\Links' ) ) {
 		}
 
 		/**
-		 * Records a cleaned item's change after WordPress saved it.
+		 * Remembers the link of a published page when it gets another one by hand or with AI. WordPress sends visitors
+		 * on from the old links of posts and products itself, but not of pages.
+		 *
+		 * @version 2.1.1
+		 * @since   2.1.1
+		 *
+		 * @param int   $post_id Post ID.
+		 * @param array $data    Post data about to be saved.
+		 */
+		public function remember_post_change( $post_id, $data ) {
+			if ( isset( $this->pending[ (int) $post_id ] ) || ! is_array( $data ) || empty( $data['post_name'] ) || ! isset( $data['post_status'], $data['post_type'] ) || 'publish' !== $data['post_status'] || ! is_post_type_hierarchical( $data['post_type'] ) || ! is_post_type_viewable( $data['post_type'] ) ) {
+				return;
+			}
+			$post = get_post( $post_id );
+			if ( $post instanceof \WP_Post && 'publish' === $post->post_status && $post->post_name !== $data['post_name'] ) {
+				$this->remember( $post_id, self::relative_path( get_permalink( $post ) ) );
+			}
+		}
+
+		/**
+		 * Records an item's change after WordPress saved it.
 		 *
 		 * @version 2.0.0
 		 * @since   2.0.0
@@ -194,6 +232,49 @@ if ( ! class_exists( 'WPFactory\RSCFP\Links' ) ) {
 			list( $old_path, $source ) = $this->pending[ $post_id ];
 			unset( $this->pending[ $post_id ] );
 			$this->add( 'post', $post_id, $post_after->post_type, $old_path, self::relative_path( get_permalink( $post_after ) ), $source );
+		}
+
+		/**
+		 * Remembers the link of a category or tag before it is saved.
+		 *
+		 * @version 2.1.1
+		 * @since   2.1.1
+		 *
+		 * @param int    $term_id  Term ID.
+		 * @param string $taxonomy Taxonomy.
+		 */
+		public function remember_term_change( $term_id, $taxonomy ) {
+			if ( $this->own_change || ! is_taxonomy_viewable( $taxonomy ) ) {
+				return;
+			}
+			$term = get_term( (int) $term_id, $taxonomy );
+			$link = $term instanceof \WP_Term ? get_term_link( $term ) : '';
+			if ( is_string( $link ) && '' !== $link ) {
+				$this->pending_terms[ (int) $term_id ] = array( $term->slug, self::relative_path( $link ) );
+			}
+		}
+
+		/**
+		 * Records a category's or tag's new link, typed or written with AI, after WordPress saved it.
+		 *
+		 * @version 2.1.1
+		 * @since   2.1.1
+		 *
+		 * @param int    $term_id  Term ID.
+		 * @param int    $tt_id    Term taxonomy ID.
+		 * @param string $taxonomy Taxonomy.
+		 */
+		public function record_term_change( $term_id, $tt_id, $taxonomy ) {
+			if ( ! isset( $this->pending_terms[ (int) $term_id ] ) ) {
+				return;
+			}
+			list( $old_slug, $old_path ) = $this->pending_terms[ (int) $term_id ];
+			unset( $this->pending_terms[ (int) $term_id ] );
+			$term = get_term( (int) $term_id, $taxonomy );
+			$link = $term instanceof \WP_Term && $term->slug !== $old_slug ? get_term_link( $term ) : '';
+			if ( is_string( $link ) && '' !== $link ) {
+				$this->add( 'term', $term_id, $taxonomy, $old_path, self::relative_path( $link ), 'save' );
+			}
 		}
 
 		/**
@@ -215,8 +296,10 @@ if ( ! class_exists( 'WPFactory\RSCFP\Links' ) ) {
 			if ( ! $term instanceof \WP_Term ) {
 				return new \WP_Error( 'trscfp_no_term', __( 'This category or tag no longer exists.', 'remove-special-characters-from-permalinks' ) );
 			}
-			$old    = self::relative_path( get_term_link( $term ) );
-			$result = wp_update_term( $term->term_id, $taxonomy, array( 'slug' => $slug ) );
+			$old              = self::relative_path( get_term_link( $term ) );
+			$this->own_change = true;
+			$result           = wp_update_term( $term->term_id, $taxonomy, array( 'slug' => $slug ) );
+			$this->own_change = false;
 			if ( is_wp_error( $result ) ) {
 				return $result;
 			}
@@ -353,9 +436,10 @@ if ( ! class_exists( 'WPFactory\RSCFP\Links' ) ) {
 		}
 
 		/**
-		 * The item that had $path as its link: own records first (newest first), then the links stored by 1.x.
+		 * The item that had $path as its link: own records first (newest first), then the links stored by 1.x. An old link
+		 * whose redirect was deleted has none, also when 1.x or a save stored it.
 		 *
-		 * @version 2.0.0
+		 * @version 2.1.1
 		 * @since   2.0.0
 		 *
 		 * @param string $path Path relative to home.
@@ -370,8 +454,11 @@ if ( ! class_exists( 'WPFactory\RSCFP\Links' ) ) {
 			}
 			if ( self::DB_VERSION === get_option( 'trscfp_db_version' ) ) {
 				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Own table (name from $wpdb->prefix), 404s only.
-				$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT id, object_type, object_id, old_path FROM ' . self::table() . " WHERE old_hash = %s AND status = 'active' ORDER BY id DESC LIMIT 10", md5( $norm ) ) );
+				$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT id, object_type, object_id, old_path, status FROM ' . self::table() . " WHERE old_hash = %s AND status IN ('active','removed') ORDER BY status, id DESC LIMIT 10", md5( $norm ) ) );
 				foreach ( $rows as $row ) {
+					if ( 'removed' === $row->status ) {
+						return null;
+					}
 					$item = $row->old_path === $norm ? $this->live( $row->object_type, (int) $row->object_id ) : null;
 					if ( $item ) {
 						$this->used[] = (int) $row->id;
@@ -381,6 +468,26 @@ if ( ! class_exists( 'WPFactory\RSCFP\Links' ) ) {
 			}
 			$post = $this->find_in_meta( $path );
 			return $post ? $this->live( 'post', $post->ID ) : null;
+		}
+
+		/**
+		 * Stops WordPress's own redirect of an old post or product link too, when its redirect was deleted.
+		 *
+		 * @version 2.1.1
+		 * @since   2.1.1
+		 *
+		 * @param int $post_id Post WordPress found for the old link.
+		 *
+		 * @return int The post, 0 for no redirect.
+		 */
+		public function skip_deleted_redirect( $post_id ) {
+			global $wp, $wpdb;
+			if ( ! $post_id || empty( $wp->request ) || self::DB_VERSION !== get_option( 'trscfp_db_version' ) ) {
+				return $post_id;
+			}
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Own table (name from $wpdb->prefix), old links only.
+			$status = $wpdb->get_var( $wpdb->prepare( 'SELECT status FROM ' . self::table() . " WHERE old_hash = %s AND status IN ('active','removed') ORDER BY status LIMIT 1", md5( self::normalize( $wp->request ) ) ) );
+			return 'removed' === $status ? 0 : $post_id;
 		}
 
 		/**
@@ -496,11 +603,16 @@ if ( ! class_exists( 'WPFactory\RSCFP\Links' ) ) {
 			if ( ! $types ) {
 				return 0;
 			}
-			$in = implode( ',', array_fill( 0, count( $types ), '%s' ) );
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Plugins screen only; placeholders are built above.
-			$pages = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(DISTINCT m.post_id) FROM {$wpdb->postmeta} m INNER JOIN {$wpdb->posts} p ON p.ID = m.post_id WHERE m.meta_key = %s AND p.post_status = 'publish' AND p.post_type IN ($in)", array_merge( array( self::META ), $types ) ) );
+			$in    = implode( ',', array_fill( 0, count( $types ), '%s' ) );
+			$table = self::DB_VERSION === get_option( 'trscfp_db_version' ) ? self::table() : '';
+			$ids   = "SELECT post_id FROM {$wpdb->postmeta} WHERE meta_key = %s";
+			if ( '' !== $table ) {
+				$ids .= " UNION SELECT object_id FROM {$table} WHERE object_type = 'post' AND status = 'active'";
+			}
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Plugins screen only; placeholders are built above, the table is our own.
+			$pages = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->posts} p INNER JOIN ({$ids}) o ON o.post_id = p.ID WHERE p.post_status = 'publish' AND p.post_type IN ($in)", array_merge( array( self::META ), $types ) ) );
 			$terms = 0;
-			if ( self::DB_VERSION === get_option( 'trscfp_db_version' ) ) {
+			if ( '' !== $table ) {
 				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Own table (name from $wpdb->prefix), Plugins screen only.
 				$terms = (int) $wpdb->get_var( 'SELECT COUNT(DISTINCT object_id) FROM ' . self::table() . " WHERE object_type = 'term' AND status = 'active'" );
 			}

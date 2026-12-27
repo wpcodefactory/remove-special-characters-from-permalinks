@@ -641,7 +641,7 @@ if ( ! class_exists( 'WPFactory\RSCFP\Admin' ) ) {
 		 */
 		public function try_title( $title ) {
 			$core    = Core::instance();
-			$raw     = sanitize_title( $title );
+			$raw     = $core->slug_from_title( $title );
 			$slug    = $core->has_special_characters( $raw ) ? $core->clean_slug( $raw ) : $raw;
 			$shown   = rawurldecode( $slug );
 			$symbols = (bool) preg_match( '/[^\p{L}\p{M}\p{N}\s\-_.,\'"!?:;()&%]/u', $title );

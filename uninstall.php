@@ -11,7 +11,7 @@
  * Self-contained on purpose: the plugin's classes are not loaded during uninstall. Pro runs this same file from its
  * bundled copy.
  *
- * @version 2.0.0
+ * @version 2.1.1
  * @since   2.0.0
  *
  * @author  WPFactory
@@ -52,9 +52,10 @@ $trscfp_uninstall = function () {
 		if ( is_array( $settings ) && isset( $settings['delete_data'] ) && 'on' === $settings['delete_data'] ) {
 			$wpdb->query( "DROP TABLE IF EXISTS {$wpdb->prefix}trscfp_links" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Our own table, removed on request.
 			delete_post_meta_by_key( '_trscfp_original_post_name' );
-			foreach ( array( 'trscfp_settings', 'trscfp_db_version', 'trscfp_general', 'trscfp_on_activation', 'trscfp_ai_answers' ) as $option ) {
+			foreach ( array( 'trscfp_settings', 'trscfp_db_version', 'trscfp_general', 'trscfp_on_activation', 'trscfp_ai_answers', 'trscfp_fix_run' ) as $option ) {
 				delete_option( $option );
 			}
+			delete_transient( 'trscfp_fix_counts' );
 		}
 		if ( $site_id ) {
 			restore_current_blog();

@@ -26,6 +26,7 @@ if ( ! class_exists( 'WPFactory\RSCFP\Fix' ) ) {
 		const COUNTS = 'trscfp_fix_counts';
 		const BATCH  = 10;
 		const MAX    = 2000;
+		const CHUNK  = 2000;
 
 		/**
 		 * @var Fix
@@ -146,7 +147,8 @@ if ( ! class_exists( 'WPFactory\RSCFP\Fix' ) ) {
 		 *
 		 * @param bool $include_private Also drafts, private, pending and scheduled posts.
 		 * @param int  $limit           Most items per kind.
-		 * @param bool $with_ai         Also links that keep letters with no table, which only AI can make readable.
+		 * @param bool $with_ai         Also links that keep letters with no table, which only AI can make readable. They
+		 *                              fill the places left under the limit, newest first.
 		 * @return array Rows: kind, id, sub, group, title, meta, status, current (link shown), prefix, slug (clean, unique),
 		 *               clean (before the unique check), taken, flag ('' or empty, letters, long), script.
 		 */
@@ -160,28 +162,101 @@ if ( ! class_exists( 'WPFactory\RSCFP\Fix' ) ) {
 				$statuses = $include_private ? array( 'publish', 'private', 'future', 'draft', 'pending' ) : array( 'publish' );
 				$in_types = implode( ',', array_fill( 0, count( $types ), '%s' ) );
 				$in_stat  = implode( ',', array_fill( 0, count( $statuses ), '%s' ) );
-				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- Placeholders built above; the screen shows live data.
-				$posts = $wpdb->get_results( $wpdb->prepare( "SELECT ID FROM {$wpdb->posts} WHERE post_type IN ($in_types) AND post_status IN ($in_stat) AND post_name <> '' AND post_name REGEXP %s ORDER BY ID DESC LIMIT %d", array_merge( $types, $statuses, array( '[^-a-zA-Z0-9_.]', (int) $limit ) ) ) );
-				foreach ( $posts as $found ) {
-					$row = $this->post_row( get_post( (int) $found->ID ), $core );
-					if ( $row ) {
-						$rows[] = $row;
-					}
-				}
+				$rows     = $this->collect(
+					(int) $limit,
+					function ( $below ) use ( $wpdb, $types, $statuses, $in_types, $in_stat ) {
+						// Without the content: most of these links may be ones the cleaner keeps.
+						// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- Placeholders built above; the screen shows live data.
+						return $wpdb->get_results( $wpdb->prepare( "SELECT ID, post_author, post_date, post_title, post_status, post_name, post_parent, post_type FROM {$wpdb->posts} WHERE post_type IN ($in_types) AND post_status IN ($in_stat) AND post_name <> '' AND post_name REGEXP %s AND ID < %d ORDER BY ID DESC LIMIT %d", array_merge( $types, $statuses, array( '[^-a-zA-Z0-9_.]', $below, self::CHUNK ) ) ) );
+					},
+					function ( $found ) use ( $core ) {
+						return $this->kept( 'post', new \WP_Post( $found ), $found->post_name, $core ) ? null : $this->post_row( get_post( (int) $found->ID ), $core );
+					},
+					'ID'
+				);
 			}
 			$taxonomies = $this->taxonomies();
 			if ( $taxonomies ) {
 				$in = implode( ',', array_fill( 0, count( $taxonomies ), '%s' ) );
-				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- Placeholders built above; the screen shows live data.
-				$terms = $wpdb->get_results( $wpdb->prepare( "SELECT t.term_id, tt.taxonomy FROM {$wpdb->terms} t INNER JOIN {$wpdb->term_taxonomy} tt ON tt.term_id = t.term_id WHERE tt.taxonomy IN ($in) AND t.slug REGEXP %s ORDER BY t.term_id DESC LIMIT %d", array_merge( $taxonomies, array( '[^-a-zA-Z0-9_.]', (int) $limit ) ) ) );
-				foreach ( $terms as $found ) {
-					$row = $this->term_row( get_term( (int) $found->term_id, $found->taxonomy ), $core );
-					if ( $row ) {
-						$rows[] = $row;
-					}
-				}
+				$rows = array_merge(
+					$rows,
+					$this->collect(
+						(int) $limit,
+						function ( $below ) use ( $wpdb, $taxonomies, $in ) {
+							// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- Placeholders built above; the screen shows live data.
+							return $wpdb->get_results( $wpdb->prepare( "SELECT t.term_id, t.name, t.slug, tt.term_taxonomy_id, tt.taxonomy, tt.parent, tt.count FROM {$wpdb->terms} t INNER JOIN {$wpdb->term_taxonomy} tt ON tt.term_id = t.term_id WHERE tt.taxonomy IN ($in) AND t.slug REGEXP %s AND tt.term_taxonomy_id < %d ORDER BY tt.term_taxonomy_id DESC LIMIT %d", array_merge( $taxonomies, array( '[^-a-zA-Z0-9_.]', $below, self::CHUNK ) ) ) );
+						},
+						function ( $found ) use ( $core ) {
+							return $this->kept( 'term', new \WP_Term( $found ), $found->slug, $core ) ? null : $this->term_row( get_term( (int) $found->term_id, $found->taxonomy ), $core );
+						},
+						'term_taxonomy_id'
+					)
+				);
 			}
 			return $rows;
+		}
+
+		/**
+		 * Reads links in parts, newest first, until there are enough rows or no links left. A site can have thousands of
+		 * links the cleaner keeps (Chinese, for example); they do not use up the limit.
+		 *
+		 * @since 2.1.1
+		 *
+		 * @param int      $limit Most rows.
+		 * @param callable $read  Gets an ID, returns the next part below it.
+		 * @param callable $build Gets a found link, returns its row or null.
+		 * @param string   $id    ID field.
+		 * @return array Rows, newest first.
+		 */
+		private function collect( $limit, $read, $build, $id ) {
+			$rows  = array();
+			$clean = 0;
+			$ai    = array();
+			$below = PHP_INT_MAX;
+			do {
+				$part = $read( $below );
+				foreach ( $part as $found ) {
+					$below = (int) $found->$id;
+					$row   = $build( $found );
+					if ( ! $row ) {
+						continue;
+					}
+					$rows[] = $row;
+					if ( $row['clean'] === $row['from'] ) {
+						$ai[] = count( $rows ) - 1;
+						if ( count( $ai ) >= $limit ) {
+							$this->with_ai = false; // Enough links only AI can change; go on looking for the others.
+						}
+					} elseif ( ++$clean >= $limit ) {
+						break 2;
+					}
+				}
+			} while ( count( $part ) >= self::CHUNK );
+			$this->with_ai = $this->with_ai || $ai;
+			foreach ( array_reverse( $ai ) as $n ) {
+				if ( count( $rows ) <= $limit ) {
+					break;
+				}
+				unset( $rows[ $n ] );
+			}
+			return array_values( $rows );
+		}
+
+		/**
+		 * Whether the cleaner and the rules keep a link, so it needs no row. Checked before the item is loaded.
+		 *
+		 * @since 2.1.1
+		 *
+		 * @param string            $kind post or term.
+		 * @param \WP_Post|\WP_Term $item Item, without its content.
+		 * @param string            $slug Its link part.
+		 * @param Core              $core Cleaner.
+		 * @return bool
+		 */
+		private function kept( $kind, $item, $slug, $core ) {
+			/** This filter is documented in src/classes/class-fix.php */
+			$clean = (string) apply_filters( 'trscfp_fix_link', $core->clean_slug( $slug ), $kind, $item );
+			return $clean === $slug && ! $this->ai_only( $clean );
 		}
 
 		/**
@@ -394,11 +469,12 @@ if ( ! class_exists( 'WPFactory\RSCFP\Fix' ) ) {
 		/**
 		 * Starts a fix run.
 		 *
-		 * @param array $items   Items: kind, id, sub, slug, ai.
-		 * @param int   $credits AI credits used for the preview.
+		 * @param array  $items   Items: kind, id, sub, slug, ai.
+		 * @param int    $credits AI credits used for the preview.
+		 * @param string $source  How: fix, or cli from the command line.
 		 * @return array|\WP_Error The run.
 		 */
-		public function start( $items, $credits = 0 ) {
+		public function start( $items, $credits = 0, $source = 'fix' ) {
 			if ( $this->is_running() ) {
 				return new \WP_Error( 'trscfp_running', __( 'A run is already going. Wait for it to end, or stop it.', 'remove-special-characters-from-permalinks' ) );
 			}
@@ -424,6 +500,7 @@ if ( ! class_exists( 'WPFactory\RSCFP\Fix' ) ) {
 			$run = array(
 				'id'       => substr( md5( uniqid( '', true ) ), 0, 10 ),
 				'mode'     => 'fix',
+				'source'   => 'cli' === $source ? 'cli' : 'fix',
 				'status'   => 'running',
 				'user'     => get_current_user_id(),
 				'started'  => time(),
@@ -547,7 +624,7 @@ if ( ! class_exists( 'WPFactory\RSCFP\Fix' ) ) {
 			$end = 'fix' === $run['mode'] ? count( $run['queue'] ) : count( $run['results'] );
 			for ( $n = 0; $n < self::BATCH && $run['pos'] < $end && empty( $run['stop'] ); $n++ ) {
 				if ( 'fix' === $run['mode'] ) {
-					$result           = $this->fix_item( $run['queue'][ $run['pos'] ] );
+					$result           = $this->fix_item( $run['queue'][ $run['pos'] ], isset( $run['source'] ) ? $run['source'] : 'fix' );
 					$run['results'][] = $result;
 					if ( 'fixed' === $result['r'] ) {
 						++$run['fixed'];
@@ -652,10 +729,11 @@ if ( ! class_exists( 'WPFactory\RSCFP\Fix' ) ) {
 		/**
 		 * Fixes one item with the link from the preview.
 		 *
-		 * @param array $item kind, id, sub, slug, ai.
+		 * @param array  $item   kind, id, sub, slug, ai.
+		 * @param string $source How: fix or cli.
 		 * @return array Result: kind, id, sub, title, old, new, r (fixed, gone, empty, same), link (record id), ai.
 		 */
-		public function fix_item( $item ) {
+		public function fix_item( $item, $source = 'fix' ) {
 			global $wpdb;
 			$result = array(
 				'kind'  => $item['kind'],
@@ -710,7 +788,7 @@ if ( ! class_exists( 'WPFactory\RSCFP\Fix' ) ) {
 				$result['new']  = $new;
 				$result['to']   = $slug;
 				$result['r']    = 'fixed';
-				$result['link'] = Links::instance()->add( 'term', $term->term_id, $term->taxonomy, $old, $new, 'fix' );
+				$result['link'] = Links::instance()->add( 'term', $term->term_id, $term->taxonomy, $old, $new, $source );
 				do_action( 'trscfp_link_fixed', 'term', $term->term_id, $slug, $item );
 				return $result;
 			}
@@ -744,7 +822,7 @@ if ( ! class_exists( 'WPFactory\RSCFP\Fix' ) ) {
 			$result['r']   = 'fixed';
 			if ( $published ) {
 				update_post_meta( $post->ID, '_trscfp_original_post_name', $old );
-				$result['link'] = Links::instance()->add( 'post', $post->ID, $post->post_type, $old, $new, 'fix' );
+				$result['link'] = Links::instance()->add( 'post', $post->ID, $post->post_type, $old, $new, $source );
 			}
 			do_action( 'trscfp_link_fixed', 'post', $post->ID, $slug, $item );
 			return $result;

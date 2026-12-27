@@ -87,7 +87,7 @@ if ( ! class_exists( 'WPFactory\RSCFP\CLI' ) ) {
 			}
 			/* translators: %s: number of links */
 			\WP_CLI::confirm( sprintf( _n( 'Fix %s link? Its old link will redirect to the new one.', 'Fix %s links? Old links will redirect to the new ones.', count( $items ), 'remove-special-characters-from-permalinks' ), number_format_i18n( count( $items ) ) ), $assoc );
-			$run = Fix::instance()->start( $items );
+			$run = Fix::instance()->start( $items, 0, 'cli' );
 			if ( is_wp_error( $run ) ) {
 				\WP_CLI::error( $run->get_error_message() );
 			}

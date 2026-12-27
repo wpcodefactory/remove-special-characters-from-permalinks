@@ -194,6 +194,22 @@ if ( ! class_exists( 'WPFactory\RSCFP\Settings' ) ) {
 		}
 
 		/**
+		 * German letters written the German way (ä as ae, ß as ss) when the German table is picked, whatever the site
+		 * language is.
+		 *
+		 * @since 2.1.1
+		 *
+		 * @param string $text Text.
+		 * @return string
+		 */
+		public static function german( $text ) {
+			if ( 'de' !== self::get( 'table' ) ) {
+				return $text;
+			}
+			return strtr( $text, array( 'Ä' => 'Ae', 'Ö' => 'Oe', 'Ü' => 'Ue', 'ä' => 'ae', 'ö' => 'oe', 'ü' => 'ue', 'ß' => 'ss', 'ẞ' => 'SS' ) );
+		}
+
+		/**
 		 * @return array Own letters as letter => Latin letters, from lines "ё = yo".
 		 */
 		public static function own_letter_pairs() {
@@ -219,8 +235,8 @@ if ( ! class_exists( 'WPFactory\RSCFP\Settings' ) ) {
 		 * @return array The table with the site owner's own letters on top.
 		 */
 		public static function own_letters( $table ) {
-			$pairs = self::own_letter_pairs();
-			return $pairs ? array_merge( (array) $table, $pairs ) : $table;
+			// Not array_merge(): it renumbers a digit used as a letter ("5 = five").
+			return self::own_letter_pairs() + (array) $table;
 		}
 
 		/**

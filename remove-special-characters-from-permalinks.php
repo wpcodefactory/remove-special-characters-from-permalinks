@@ -58,9 +58,9 @@ if ( true === apply_filters( 'trscfp_init', true ) ) {
 }
 
 // Custom deactivation/activation hooks.
-register_activation_hook( __FILE__, function () {
+register_activation_hook( __FILE__, function ( $network_wide = false ) {
 	add_option( 'trscfp_on_activation', 'yes' );
-	\WPFactory\RSCFP\Core::activate();
+	\WPFactory\RSCFP\Core::activate( $network_wide );
 } );
 register_deactivation_hook( __FILE__, function () {
 	do_action( 'trscfp_on_deactivation' );

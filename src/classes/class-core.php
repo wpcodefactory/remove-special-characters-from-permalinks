@@ -2,7 +2,7 @@
 /**
  * Remove Special Characters From Permalinks - Core Class
  *
- * @version 2.0.0
+ * @version 2.1.1
  * @since   1.0.0
  * @author  WPFactory
  */
@@ -100,6 +100,7 @@ if ( ! class_exists( 'WPFactory\RSCFP\Core' ) ) {
 			add_filter( 'wp_insert_term_data', array( $this, 'insert_term_data' ), 10, 3 );
 			add_filter( 'get_sample_permalink', array( $this, 'sample_permalink' ), 10, 5 );
 			Links::instance()->init();
+			add_action( 'wp_initialize_site', array( __CLASS__, 'set_up_new_site' ), 900 );
 			add_action( 'admin_notices', array( $this, 'transliteration_notice' ) );
 			add_action( 'admin_post_trscfp_transliteration', array( $this, 'save_transliteration_choice' ) );
 		}
@@ -110,10 +111,82 @@ if ( ! class_exists( 'WPFactory\RSCFP\Core' ) ) {
 		 * A site that used the plugin before (stored old links, or Pro settings) keeps the old behaviour: transliteration
 		 * stays off until the owner turns it on from the notice. Sites updated in place never run this, so they keep it too.
 		 *
-		 * @version 2.0.0
+		 * @version 2.1.1
 		 * @since   2.0.0
+		 *
+		 * @param bool $network_wide Activated for a whole network: every site is set up, except sites that already ran the
+		 *                           plugin on their own.
 		 */
-		public static function activate() {
+		public static function activate( $network_wide = false ) {
+			self::on_each_site(
+				$network_wide,
+				function () use ( $network_wide ) {
+					if ( ! $network_wide || ! self::listed( (array) get_option( 'active_plugins', array() ) ) ) {
+						self::set_up_site();
+					}
+				}
+			);
+		}
+
+		/**
+		 * Runs a task on this site, or on every site of the network.
+		 *
+		 * @since 2.1.1
+		 *
+		 * @param bool     $network_wide Every site.
+		 * @param callable $task         Task.
+		 */
+		public static function on_each_site( $network_wide, $task ) {
+			if ( ! $network_wide || ! is_multisite() ) {
+				call_user_func( $task );
+				return;
+			}
+			$sites = get_sites(
+				array(
+					'fields'     => 'ids',
+					'number'     => 0,
+					'network_id' => get_current_network_id(),
+				)
+			);
+			foreach ( $sites as $site_id ) {
+				switch_to_blog( $site_id );
+				call_user_func( $task );
+				restore_current_blog();
+			}
+		}
+
+		/**
+		 * @since 2.1.1
+		 *
+		 * @param string[] $plugins Plugin files.
+		 * @return bool Whether this plugin (free or Pro) is one of them.
+		 */
+		private static function listed( $plugins ) {
+			return (bool) preg_grep( '#/remove-special-characters-from-permalinks(-pro)?\.php$#', $plugins );
+		}
+
+		/**
+		 * A site made while the plugin is active for the whole network starts like a new install.
+		 *
+		 * @since 2.1.1
+		 *
+		 * @param \WP_Site $site New site.
+		 */
+		public static function set_up_new_site( $site ) {
+			if ( ! self::listed( array_keys( (array) get_site_option( 'active_sitewide_plugins', array() ) ) ) ) {
+				return;
+			}
+			switch_to_blog( (int) $site->blog_id );
+			self::set_up_site();
+			restore_current_blog();
+		}
+
+		/**
+		 * Makes the old links table and stores the setting of a new install on the current site.
+		 *
+		 * @since 2.1.1
+		 */
+		private static function set_up_site() {
 			global $wpdb;
 			Links::instance()->maybe_install();
 			if ( false !== get_option( 'trscfp_settings' ) ) {
@@ -193,7 +266,7 @@ if ( ! class_exists( 'WPFactory\RSCFP\Core' ) ) {
 		 * @return string Clean link part, or an empty string when nothing is left.
 		 */
 		public function clean_slug( $slug ) {
-			$decoded = urldecode( (string) $slug );
+			$decoded = Settings::german( urldecode( (string) $slug ) );
 			$accents = (string) Settings::accents_locale();
 			if ( ! $this->transliterate_on() ) {
 				$clean = remove_accents( $decoded, $accents );
@@ -205,6 +278,71 @@ if ( ! class_exists( 'WPFactory\RSCFP\Core' ) ) {
 			$clean = preg_replace( '/[\x{FE00}-\x{FE0F}\x{20E3}\x{200C}\x{200D}\x{E0100}-\x{E01EF}]/u', '', $clean );
 			$clean = preg_replace( '/[^\p{L}\p{M}\p{Nd}\-_.]/u', '', $clean );
 			return sanitize_title_with_dashes( (string) $clean );
+		}
+
+		/**
+		 * A title with the letters this site writes its own way already replaced: German letters when the German table is
+		 * picked, and accented letters from "Your own letters". WordPress turns ü into u while it makes the link, so the
+		 * cleaner would come too late for them.
+		 *
+		 * @version 2.1.1
+		 * @since   2.1.1
+		 *
+		 * @param string $title Title.
+		 *
+		 * @return string
+		 */
+		public function title_for_link( $title ) {
+			$title = (string) $title;
+			if ( ! preg_match( '/[^\x00-\x7F]/', $title ) ) {
+				return $title;
+			}
+			if ( function_exists( 'normalizer_is_normalized' ) && function_exists( 'normalizer_normalize' ) && ! normalizer_is_normalized( $title ) ) {
+				$title = (string) normalizer_normalize( $title );
+			}
+			if ( $this->transliterate_on() ) {
+				foreach ( Settings::own_letter_pairs() as $letter => $latin ) {
+					$letter = (string) $letter;
+					if ( remove_accents( $letter ) !== $letter ) {
+						$title = (string) preg_replace( '/' . preg_quote( $letter, '/' ) . '/iu', $latin, $title );
+					}
+				}
+			}
+			return Settings::german( $title );
+		}
+
+		/**
+		 * The link WordPress makes from a title, with this site's own letters.
+		 *
+		 * @version 2.1.1
+		 * @since   2.1.1
+		 *
+		 * @param string $title Title.
+		 *
+		 * @return string
+		 */
+		public function slug_from_title( $title ) {
+			return sanitize_title( $this->title_for_link( $title ) );
+		}
+
+		/**
+		 * The link for a title when WordPress just made one from it and this site's own letters change it.
+		 *
+		 * @version 2.1.1
+		 * @since   2.1.1
+		 *
+		 * @param string $title Title.
+		 * @param string $made  Link WordPress made, with or without a number at the end.
+		 *
+		 * @return string Link, not checked for being unique; '' when nothing changes.
+		 */
+		private function own_letters_slug( $title, $made ) {
+			if ( $this->title_for_link( $title ) === $title ) {
+				return '';
+			}
+			$plain = sanitize_title( $title );
+			$slug  = $this->slug_from_title( $title );
+			return '' !== $slug && '' !== $plain && $slug !== $plain && 0 === strpos( $made, $plain ) ? $slug : '';
 		}
 
 		/**
@@ -236,17 +374,18 @@ if ( ! class_exists( 'WPFactory\RSCFP\Core' ) ) {
 		 * only once they are published. The old link is recorded only for items that were published, so their visitors
 		 * can be sent on.
 		 *
-		 * @version 2.0.0
+		 * @version 2.1.1
 		 * @since   1.0.5
 		 *
-		 * @param array $data                Post data about to be saved.
-		 * @param array $postarr             Sanitized post data.
-		 * @param array $unsanitized_postarr Post data as passed.
+		 * @param array      $data                Post data about to be saved.
+		 * @param array      $postarr             Sanitized post data.
+		 * @param array|null $unsanitized_postarr Post data as passed; WordPress sends it since 5.4.1.
 		 *
 		 * @return array
 		 */
-		function insert_post_data( $data, $postarr, $unsanitized_postarr ) {
+		function insert_post_data( $data, $postarr, $unsanitized_postarr = null ) {
 			$post_id = ! empty( $postarr['ID'] ) ? (int) $postarr['ID'] : ( ! empty( $postarr['post_ID'] ) ? (int) $postarr['post_ID'] : 0 );
+			$data    = $this->own_letters_in_new_link( $data, null === $unsanitized_postarr ? $postarr : $unsanitized_postarr, $post_id );
 			if (
 				'revision' === $data['post_type']
 				|| in_array( $data['post_status'], array( 'draft', 'pending', 'auto-draft', 'future' ), true )
@@ -275,6 +414,38 @@ if ( ! class_exists( 'WPFactory\RSCFP\Core' ) ) {
 				$new_post_name = wp_unique_post_slug( $new_post_name, $post_id, $data['post_status'], $data['post_type'], $data['post_parent'] );
 			}
 			$data['post_name'] = $new_post_name;
+			return $data;
+		}
+
+		/**
+		 * A link WordPress just made from the title gets this site's own letters. Typed links and links an item already
+		 * has stay.
+		 *
+		 * @version 2.1.1
+		 * @since   2.1.1
+		 *
+		 * @param array $data    Post data about to be saved.
+		 * @param array $passed  Post data as passed.
+		 * @param int   $post_id Post ID, 0 for a new item.
+		 *
+		 * @return array
+		 */
+		private function own_letters_in_new_link( $data, $passed, $post_id ) {
+			if (
+				! empty( $passed['post_name'] )
+				|| empty( $data['post_name'] )
+				|| empty( $data['post_title'] )
+				|| 'revision' === $data['post_type']
+				|| ! Settings::cleans_post_type( $data['post_type'] )
+				|| ! $this->clean_new_items_of( $data['post_type'] )
+				|| ( $post_id && self::left_alone( 'post', $post_id ) )
+			) {
+				return $data;
+			}
+			$slug = $this->own_letters_slug( wp_unslash( $data['post_title'] ), $data['post_name'] );
+			if ( '' !== $slug ) {
+				$data['post_name'] = wp_unique_post_slug( $slug, $post_id, $data['post_status'], $data['post_type'], $data['post_parent'] );
+			}
 			return $data;
 		}
 
@@ -331,7 +502,7 @@ if ( ! class_exists( 'WPFactory\RSCFP\Core' ) ) {
 		 * New categories, tags and other public terms get clean links. Existing terms are not changed when edited (they
 		 * are fixed only from the plugin's preview), and WooCommerce attribute terms are never changed here.
 		 *
-		 * @version 2.0.0
+		 * @version 2.1.1
 		 * @since   2.0.0
 		 *
 		 * @param array  $data     Term data about to be inserted (name, slug, term_group).
@@ -341,7 +512,11 @@ if ( ! class_exists( 'WPFactory\RSCFP\Core' ) ) {
 		 * @return array
 		 */
 		public function insert_term_data( $data, $taxonomy, $args ) {
-			if ( empty( $data['slug'] ) || 0 === strpos( $taxonomy, 'pa_' ) || ! is_taxonomy_viewable( $taxonomy ) || ! $this->has_special_characters( $data['slug'] ) || ! Settings::cleans_taxonomy( $taxonomy ) ) {
+			if ( empty( $data['slug'] ) || 0 === strpos( $taxonomy, 'pa_' ) || ! is_taxonomy_viewable( $taxonomy ) || ! Settings::cleans_taxonomy( $taxonomy ) ) {
+				return $data;
+			}
+			$own = empty( $args['slug'] ) && ! empty( $data['name'] ) ? $this->own_letters_slug( $data['name'], $data['slug'] ) : '';
+			if ( '' === $own && ! $this->has_special_characters( $data['slug'] ) ) {
 				return $data;
 			}
 			/**
@@ -355,7 +530,8 @@ if ( ! class_exists( 'WPFactory\RSCFP\Core' ) ) {
 			if ( ! apply_filters( 'trscfp_clean_new_terms', true, $taxonomy ) ) {
 				return $data;
 			}
-			$slug = $this->clean_slug( $data['slug'] );
+			$slug = '' !== $own ? $own : $data['slug'];
+			$slug = $this->has_special_characters( $slug ) ? $this->clean_slug( $slug ) : $slug;
 			if ( '' === $slug || $slug === $data['slug'] ) {
 				return $data;
 			}
@@ -405,7 +581,7 @@ if ( ! class_exists( 'WPFactory\RSCFP\Core' ) ) {
 		/**
 		 * The editors show the link that will really be saved (display only).
 		 *
-		 * @version 2.0.0
+		 * @version 2.1.1
 		 * @since   2.0.0
 		 *
 		 * @param array    $permalink Link template and name.
@@ -417,10 +593,16 @@ if ( ! class_exists( 'WPFactory\RSCFP\Core' ) ) {
 		 * @return array
 		 */
 		public function sample_permalink( $permalink, $post_id, $title, $name, $post ) {
-			if ( ! is_array( $permalink ) || empty( $permalink[1] ) || ! $post instanceof \WP_Post || ! $this->has_special_characters( $permalink[1] ) || ! Settings::cleans_post_type( $post->post_type ) || self::left_alone( 'post', $post->ID ) ) {
+			if ( ! is_array( $permalink ) || empty( $permalink[1] ) || ! $post instanceof \WP_Post || ! Settings::cleans_post_type( $post->post_type ) || self::left_alone( 'post', $post->ID ) ) {
 				return $permalink;
 			}
-			$clean = $this->clean_slug( $permalink[1] );
+			$new = '' === (string) $name && '' === (string) get_post_field( 'post_name', $post_id, 'raw' );
+			$own = $new ? $this->own_letters_slug( '' !== (string) $title ? $title : $post->post_title, $permalink[1] ) : '';
+			if ( '' === $own && ! $this->has_special_characters( $permalink[1] ) ) {
+				return $permalink;
+			}
+			$clean = '' !== $own ? $own : $permalink[1];
+			$clean = $this->has_special_characters( $clean ) ? $this->clean_slug( $clean ) : $clean;
 			if ( '' !== $clean && $clean !== $permalink[1] ) {
 				$permalink[1] = wp_unique_post_slug( $clean, $post->ID, 'publish', $post->post_type, $post->post_parent );
 			}
