@@ -166,7 +166,7 @@ if ( ! class_exists( 'WPFactory\RSCFP\Fix' ) ) {
 					(int) $limit,
 					function ( $below ) use ( $wpdb, $types, $statuses, $in_types, $in_stat ) {
 						// Without the content: most of these links may be ones the cleaner keeps.
-						// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- Placeholders built above; the screen shows live data.
+						// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Placeholders built above; the screen shows live data.
 						return $wpdb->get_results( $wpdb->prepare( "SELECT ID, post_author, post_date, post_title, post_status, post_name, post_parent, post_type FROM {$wpdb->posts} WHERE post_type IN ($in_types) AND post_status IN ($in_stat) AND post_name <> '' AND post_name REGEXP %s AND ID < %d ORDER BY ID DESC LIMIT %d", array_merge( $types, $statuses, array( '[^-a-zA-Z0-9_.]', $below, self::CHUNK ) ) ) );
 					},
 					function ( $found ) use ( $core ) {
@@ -183,7 +183,7 @@ if ( ! class_exists( 'WPFactory\RSCFP\Fix' ) ) {
 					$this->collect(
 						(int) $limit,
 						function ( $below ) use ( $wpdb, $taxonomies, $in ) {
-							// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- Placeholders built above; the screen shows live data.
+							// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Placeholders built above; the screen shows live data.
 							return $wpdb->get_results( $wpdb->prepare( "SELECT t.term_id, t.name, t.slug, tt.term_taxonomy_id, tt.taxonomy, tt.parent, tt.count FROM {$wpdb->terms} t INNER JOIN {$wpdb->term_taxonomy} tt ON tt.term_id = t.term_id WHERE tt.taxonomy IN ($in) AND t.slug REGEXP %s AND tt.term_taxonomy_id < %d ORDER BY tt.term_taxonomy_id DESC LIMIT %d", array_merge( $taxonomies, array( '[^-a-zA-Z0-9_.]', $below, self::CHUNK ) ) ) );
 						},
 						function ( $found ) use ( $core ) {

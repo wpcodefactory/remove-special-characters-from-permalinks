@@ -609,7 +609,7 @@ if ( ! class_exists( 'WPFactory\RSCFP\Links' ) ) {
 			if ( '' !== $table ) {
 				$ids .= " UNION SELECT object_id FROM {$table} WHERE object_type = 'post' AND status = 'active'";
 			}
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Plugins screen only; placeholders are built above, the table is our own.
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Plugins screen only; placeholders are built above, the table is our own.
 			$pages = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->posts} p INNER JOIN ({$ids}) o ON o.post_id = p.ID WHERE p.post_status = 'publish' AND p.post_type IN ($in)", array_merge( array( self::META ), $types ) ) );
 			$terms = 0;
 			if ( '' !== $table ) {
