@@ -1,7 +1,7 @@
 === Remove Special Characters From Permalinks: Transliteration, Redirects & AI Slugs ===
 Contributors: wpcodefactory, omardabbas, karzin, anbinder, kousikmukherjeeli
 Tags: permalink, slug, transliteration, redirect, cyrillic
-Stable tag: 2.1.0
+Stable tag: 2.1.1
 Requires at least: 5.3
 Tested up to: 7.2
 Requires PHP: 7.4
@@ -98,6 +98,16 @@ This plugin can use WPFactory AI (https://ai.wpfactory.com), a service by WPFact
 For links, the text of a request is the title, the content type and the language of each item, and the post or term ID to match the answer. Content, excerpts, authors, customer and order data are never sent. Nothing is sent when a post is saved: only when someone presses a "Write with AI" button.
 
 == Changelog ==
+
+= 2.1.1 - 27/12/2026 =
+* Fix - Old links - The old link of a page, category or tag keeps working when you change its link by hand or with AI. Recent changes lists the change, with Undo.
+* Fix - Fix existing links - The preview no longer misses links to fix on sites with thousands of links in Chinese, Japanese or other letters it keeps.
+* Fix - Letter table - The German table (ü as ue) now works for new links on sites in another language too.
+* Fix - Your own letters - A digit in the list no longer changes other digits, and accented letters in the list now work.
+* Fix - Multisite - Activating the plugin for the whole network sets up every site, and sites added later.
+* Fix - WP-CLI - Links fixed from the command line show as "command line" in Recent changes.
+* Fix - Saving a post no longer stops with an error on WordPress 5.3 to 5.4.0.
+* Fix - Uninstall - With "Delete redirect records too" on, deleting the plugin also removes the record of the last fix run.
 
 = 2.1.0 - 26/12/2026 =
 * Tweak - Admin - New light design in the WordPress style. Screens, settings and features stay the same.
